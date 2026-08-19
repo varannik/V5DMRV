@@ -1,0 +1,30 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "v4"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "DatabaseName",
+    "ParameterValue": "minrv_v4"
+  },
+  {
+    "ParameterKey": "BackendImageTag",
+    "ParameterValue": "20260806-185032-47d85f1"
+  },
+  {
+    "ParameterKey": "FrontendImageTag",
+    "ParameterValue": "20260806-185032-47d85f1"
+  },
+  {
+    "ParameterKey": "DatasentinelEnabled",
+    "ParameterValue": "true"
+  },
+  {
+    "ParameterKey": "AssignPublicIp",
+    "ParameterValue": "ENABLED"
+  }
+]

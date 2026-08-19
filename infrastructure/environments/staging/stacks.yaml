@@ -1,0 +1,54 @@
+environment: staging
+aws_account_id: "222222222222"
+region: eu-west-1
+promotion_source: dev
+platform_branch: v2
+stack_order:
+  - name: minrv-staging-oidc
+    template: infrastructure/templates/identity/github-oidc-deploy-role.yml
+    parameters_file: infrastructure/parameters/staging/oidc.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-staging-shared
+    template: infrastructure/templates/shared/globals.yml
+    parameters_file: infrastructure/parameters/staging/shared.json
+    capabilities: []
+  - name: minrv-staging-network
+    template: infrastructure/templates/networking/vpc.yml
+    parameters_file: infrastructure/parameters/staging/network.json
+    capabilities: []
+  - name: minrv-staging-security
+    template: infrastructure/templates/security/kms-and-secrets.yml
+    parameters_file: infrastructure/parameters/staging/security.json
+    capabilities: []
+  - name: minrv-staging-token
+    template: infrastructure/templates/identity/pre-token-claim-injector.yml
+    parameters_file: infrastructure/parameters/staging/token.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-staging-identity
+    template: infrastructure/templates/identity/cognito-core.yml
+    parameters_file: infrastructure/parameters/staging/identity.json
+    capabilities: []
+  - name: minrv-staging-storage
+    template: infrastructure/templates/storage/log-archive.yml
+    parameters_file: infrastructure/parameters/staging/storage.json
+    capabilities: []
+  - name: minrv-staging-db
+    template: infrastructure/templates/databases/aurora-postgres.yml
+    parameters_file: infrastructure/parameters/staging/db.json
+    capabilities: [CAPABILITY_IAM]
+  - name: minrv-staging-compute
+    template: infrastructure/templates/compute/ecs-fargate-platform.yml
+    parameters_file: infrastructure/parameters/staging/compute.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-staging-monitoring
+    template: infrastructure/templates/monitoring/observability.yml
+    parameters_file: infrastructure/parameters/staging/monitoring.json
+    capabilities: []
+  - name: minrv-staging-backup
+    template: infrastructure/templates/backup/aws-backup.yml
+    parameters_file: infrastructure/parameters/staging/backup.json
+    capabilities: []
+  - name: minrv-staging-compliance
+    template: infrastructure/templates/compliance/security-baseline.yml
+    parameters_file: infrastructure/parameters/staging/compliance.json
+    capabilities: [CAPABILITY_NAMED_IAM]

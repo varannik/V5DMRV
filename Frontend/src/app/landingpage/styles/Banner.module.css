@@ -1,0 +1,258 @@
+.Banner {
+  margin-top: 200px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .collaboration_logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 40px;
+    
+    .collab_logo_4401 {
+      height: 55px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .collab_logo_airliquide {
+      height: 110px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      margin: 0 -20px;
+    }
+
+    .collab_divider {
+      width: 1px;
+      height: 60px;
+      background: rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+  }
+
+  .mainbutton {
+    background: var(--color-primary) !important;
+    height: 52px !important;
+    border-radius: 12px !important;
+    font-size: 15px;
+    color: white;
+    padding-inline: 24px !important;
+  }
+
+  .banner_heading {
+    font-size: 64px;
+    font-weight: 600;
+    color: var(--color-secondary);
+    text-align: center;
+    max-width: 1000px;
+
+    span {
+      color: var(--color-primary);
+    }
+  }
+
+  p {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--color-secondary);
+    text-align: center;
+    max-width: 1000px;
+  }
+
+  .demo_video {
+    position: relative;
+    margin-top: 140px;
+    max-width: 1200px;
+
+    &::before {
+      content: "";
+      width: 90%;
+      height: 50%;
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--color-primary);
+      border-radius: 300px;
+      z-index: -1;
+      filter: blur(150px);
+      opacity: 0.7;
+    }
+    &::after {
+      content: "";
+      width: 90%;
+      height: 50%;
+      position: absolute;
+      bottom: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 300px;
+      background-color: var(--color-secondary);
+      filter: blur(150px);
+      z-index: -1;
+      opacity: 0.3;
+    }
+    /* .videoImg {
+      width: 100%;
+      height: auto;
+      margin: auto;
+      z-index: 1;
+    } */
+
+    .video_cloud1,
+    .video_cloud2 {
+      position: absolute;
+      z-index: 10;
+    }
+    .video_cloud1 {
+      max-width: 426px;
+      height: auto;
+      left: -19%;
+      bottom: 9%;
+    }
+    .video_cloud2 {
+      max-width: 426px;
+      height: auto;
+      right: -17%;
+      top: -13%;
+    }
+
+    .lottieAnim {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+  }
+
+  .logoSlider {
+    width: 100vw;
+    overflow: hidden; /* hide overflow */
+    padding-block: 60px;
+    margin-block: 80px;
+    position: relative;
+    .logosCon {
+      display: flex;
+      align-items: center;
+      width: max-content;
+
+      .slider_logo {
+        height: 50px;
+        width: auto;
+        object-fit: contain;
+        object-position: center;
+        margin-right: 50px; /* space between logos */
+      }
+    }
+  }
+
+  .landing_Header {
+    .content {
+      margin-top: 140px;
+    }
+
+    p {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-secondary-opc80);
+      text-align: center;
+      width: 100%;
+      margin: auto;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--color-secondary);
+      text-align: center;
+      max-width: 560px;
+      margin: auto;
+      line-height: 56px;
+    }
+  }
+}
+
+@keyframes scroll {
+  from {
+    transform: translateX(50%);
+  }
+  to {
+    transform: translateX(-50%); /* Move by half (since we duplicated array) */
+  }
+}
+
+@media (max-width: 1540px) {
+  .Banner {
+    padding-inline: 60px;
+  }
+}
+@media (max-width: 780px) {
+  .Banner {
+    margin-top: 100px;
+    padding-inline: 20px;
+
+    .logoSlider {
+      padding-block: 20px;
+      margin-block: 40px;
+      .logosCon {
+        .slider_logo {
+          height: 26px;
+          width: fit-content;
+          object-fit: contain;
+          object-position: center;
+          margin-right: 10px; /* space between logos */
+        }
+      }
+    }
+
+    .banner_heading {
+      font-size: 40px;
+    }
+    .demo_video {
+      margin-top: 80px;
+
+      .video_cloud1 {
+        max-width: 154px;
+        left: -16%;
+        bottom: 21%;
+      }
+      .video_cloud2 {
+        max-width: 138px;
+        right: -12%;
+        top: -18%;
+      }
+    }
+    .lottie {
+      width: 100px !important;
+    }
+    .lottie1 {
+      width: 80px !important;
+    }
+
+    p {
+      font-size: 16px;
+    }
+
+    .landing_Header {
+      .content {
+        margin-top: 80px;
+      }
+
+      p {
+        font-size: 16px;
+      }
+      h2 {
+        font-size: 28px;
+        line-height: 36px;
+      }
+    }
+  }
+}

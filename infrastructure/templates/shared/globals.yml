@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Shared naming, tagging, and account guardrails for MinRV.
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, staging, production, v4]
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  ArtifactAccessLogsBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: S3 access-log sink bucket; access logging not applicable
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::AccountId}-cfn-artifacts-access'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::AccountId}-cfn-artifacts'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LoggingConfiguration:
+        DestinationBucketName: !Ref ArtifactAccessLogsBucket
+        LogFilePrefix: artifacts/
+
+Outputs:
+  ArtifactBucketName:
+    Value: !Ref ArtifactBucket
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-ArtifactBucketName'

@@ -1,0 +1,209 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CloudFront HTTPS edge in front of the ALB — single public URL, optional custom domain.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  CustomDomainName:
+    Type: String
+    Default: ''
+    Description: Optional viewer hostname (e.g. dev-app.example.com). Requires AcmCertificateArn.
+  AcmCertificateArn:
+    Type: String
+    Default: ''
+    Description: ACM certificate ARN in us-east-1 for CustomDomainName (optional)
+  UseManagedCloudFrontPolicies:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      When true, use AWS-managed CachingDisabled + AllViewer policies (no CreateCachePolicy /
+      CreateOriginRequestPolicy). Prefer false (custom Next.js RSC-aware cache) when the deploy
+      role has full cloudfront:* permissions.
+
+Conditions:
+  HasCustomDomain: !And
+    - !Not [!Equals [!Ref CustomDomainName, '']]
+    - !Not [!Equals [!Ref AcmCertificateArn, '']]
+  CreateCustomPolicies: !Equals [!Ref UseManagedCloudFrontPolicies, 'false']
+
+Resources:
+  CloudFrontLogBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: CloudFront access-log sink bucket; access logging not applicable
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::Region}-${AWS::AccountId}-cloudfront-access'
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # Next.js App Router can return HTML or RSC payloads (text/x-component) for ANY page
+  # path. Custom policy separates cache keys; skipped when UseManagedCloudFrontPolicies=true.
+  # https://nextjs.org/docs/app/guides/cdn-caching
+  NextAppCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Condition: CreateCustomPolicies
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub '${SystemName}-${Environment}-${AWS::Region}-next-app'
+        Comment: Next.js App Router — separate cache keys for HTML vs RSC; TTL from origin
+        DefaultTTL: 0
+        MaxTTL: 31536000
+        MinTTL: 0
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: whitelist
+            Headers:
+              - accept
+              - rsc
+              - next-router-prefetch
+              - next-router-state-tree
+              - next-url
+              - cache-control
+              - if-none-match
+              - if-modified-since
+          QueryStringsConfig:
+            QueryStringBehavior: all
+
+  ForwardAllViewerOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Condition: CreateCustomPolicies
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub '${SystemName}-${Environment}-${AWS::Region}-forward-all-viewer'
+        Comment: Forward viewer cookies, headers, and query strings to ALB
+        CookiesConfig:
+          CookieBehavior: all
+        HeadersConfig:
+          HeaderBehavior: allViewer
+        QueryStringsConfig:
+          QueryStringBehavior: all
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_68
+            comment: WAF on CloudFront planned after platform stabilizes
+          - id: CKV_AWS_174
+            comment: MinimumProtocolVersion TLSv1.2_2021 set; Checkov cannot evaluate Fn::If on ViewerCertificate
+          - id: CKV_AWS_192
+            comment: WAF on CloudFront planned after platform stabilizes
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub '${SystemName}-${Environment} app CDN'
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Aliases: !If
+          - HasCustomDomain
+          - [!Ref CustomDomainName]
+          - !Ref AWS::NoValue
+        Origins:
+          - Id: AlbOrigin
+            DomainName: !ImportValue
+              Fn::Sub: '${SystemName}-${Environment}-AlbDnsName'
+            OriginPath: ''
+            CustomOriginConfig:
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginProtocolPolicy: http-only
+              OriginSSLProtocols:
+                - TLSv1.2
+        DefaultCacheBehavior:
+          TargetOriginId: AlbOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - POST
+            - PATCH
+            - DELETE
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          # Managed CachingDisabled = 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          # Managed AllViewer = 216adef6-5c7f-47e4-b989-5492eafa07d3
+          CachePolicyId: !If
+            - CreateCustomPolicies
+            - !Ref NextAppCachePolicy
+            - 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: !If
+            - CreateCustomPolicies
+            - !Ref ForwardAllViewerOriginRequestPolicy
+            - 216adef6-5c7f-47e4-b989-5492eafa07d3
+        ViewerCertificate: !If
+          - HasCustomDomain
+          - AcmCertificateArn: !Ref AcmCertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+            MinimumProtocolVersion: TLSv1.2_2021
+        Logging:
+          Bucket: !GetAtt CloudFrontLogBucket.DomainName
+          Prefix: cloudfront/
+          IncludeCookies: false
+
+  CloudFrontLogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CloudFrontLogBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontLogDelivery
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action:
+              - s3:PutObject
+              - s3:GetBucketAcl
+            Resource:
+              - !GetAtt CloudFrontLogBucket.Arn
+              - !Sub '${CloudFrontLogBucket.Arn}/cloudfront/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+Outputs:
+  DistributionId:
+    Value: !Ref Distribution
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-CloudFrontDistributionId'
+  DistributionDomainName:
+    Value: !GetAtt Distribution.DomainName
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-CloudFrontDomainName'
+  AppBaseUrl:
+    Value: !If
+      - HasCustomDomain
+      - !Sub 'https://${CustomDomainName}'
+      - !Sub 'https://${Distribution.DomainName}'
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AppBaseUrl'

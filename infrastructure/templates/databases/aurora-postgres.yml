@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Aurora PostgreSQL Serverless v2 cluster for MinRV multi-tenant workloads.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  DatabaseName:
+    Type: String
+    Default: minrv
+  EngineVersion:
+    Type: String
+    Default: '16.8'
+    Description: Aurora PostgreSQL engine version (must exist in the target region; eu-west-1 no longer offers 16.6)
+
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: MinRV data subnets
+      SubnetIds: !Split
+        - ','
+        - !ImportValue
+          Fn::Sub: '${SystemName}-${Environment}-DataSubnetIds'
+
+  AuroraCluster:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: aurora-postgresql
+      EngineVersion: !Ref EngineVersion
+      DatabaseName: !Ref DatabaseName
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      ServerlessV2ScalingConfiguration:
+        MinCapacity: 1
+        MaxCapacity: 32
+      VpcSecurityGroupIds:
+        - !ImportValue
+          Fn::Sub: '${SystemName}-${Environment}-DbSgId'
+      StorageEncrypted: true
+      KmsKeyId: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+      MasterUsername: !Sub '{{resolve:secretsmanager:${SystemName}/${Environment}/database/master:SecretString:username}}'
+      MasterUserPassword: !Sub '{{resolve:secretsmanager:${SystemName}/${Environment}/database/master:SecretString:password}}'
+      BackupRetentionPeriod: 35
+      DeletionProtection: true
+      EnableCloudwatchLogsExports: [postgresql]
+      EnableIAMDatabaseAuthentication: true
+
+  RdsMonitoringRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: monitoring.rds.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole
+
+  WriterInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBClusterIdentifier: !Ref AuroraCluster
+      DBInstanceClass: db.serverless
+      Engine: aurora-postgresql
+      PubliclyAccessible: false
+      MonitoringInterval: 60
+      MonitoringRoleArn: !GetAtt RdsMonitoringRole.Arn
+
+Outputs:
+  ClusterArn:
+    Value: !GetAtt AuroraCluster.DBClusterArn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AuroraClusterArn'
+  ReaderEndpoint:
+    Value: !GetAtt AuroraCluster.ReadEndpoint.Address
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AuroraReaderEndpoint'
+  WriterEndpoint:
+    Value: !GetAtt AuroraCluster.Endpoint.Address
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AuroraWriterEndpoint'

@@ -1,0 +1,415 @@
+.loginAnimation {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* --- Positioned images --- */
+
+  .img {
+    position: absolute;
+    /* bottom: 60px; */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 400px;
+    height: auto;
+    top: 70%;
+    z-index: 10;
+  }
+
+  /* Leaves */
+  .leaf1 {
+    position: absolute;
+    top: 76%;
+    left: 21%;
+    max-width: 60px;
+    height: auto;
+  }
+
+  .leaf2 {
+    position: absolute;
+    top: 60%;
+    left: 22%;
+    max-width: 60px;
+    height: auto;
+  }
+
+  .leafCon {
+    position: absolute;
+    right: 10%;
+    top: 61%;
+    width: 150px;
+    height: 200px;
+  }
+
+  .leaf3 {
+    position: absolute;
+    top: 15%;
+    left: -10%;
+    max-width: 70px;
+    height: auto;
+  }
+
+  .leaf4 {
+    position: absolute;
+    top: 60%;
+    left: 1%;
+    height: auto;
+    max-width: 95px;
+  }
+
+  /* Clouds */
+  .cloud1 {
+    position: absolute;
+    top: 30%;
+    left: 1%;
+    max-width: 68px;
+    height: auto;
+  }
+
+  .cloud2 {
+    position: absolute;
+    top: 20%;
+    left: 21%;
+    height: auto;
+    max-width: 130px;
+  }
+
+  .cloud3 {
+    position: absolute;
+    top: 40%;
+    left: 23%;
+    height: auto;
+    max-width: 150px;
+  }
+
+  .cloud4 {
+    position: absolute;
+    top: 50%;
+    left: 45%;
+    height: auto;
+    max-width: 110px;
+    z-index: 10;
+  }
+
+  .cloud5 {
+    position: absolute;
+    top: 35%;
+    left: 69%;
+    height: auto;
+    max-width: 170px;
+  }
+
+  .cloud6 {
+    position: absolute;
+    top: 5%;
+    left: 88%;
+    height: auto;
+    max-width: 100px;
+  }
+
+  /* Decorative circles */
+  .circle1,
+  .circle2,
+  .circle3,
+  .circle4,
+  .circle5 {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.3;
+  }
+
+  .circle1 {
+    width: 40px;
+    height: 42px;
+    background: #00a7ff;
+    top: 70%;
+    left: 24%;
+  }
+
+  .circle2 {
+    width: 30px;
+    height: 32px;
+    background: #bcdb20;
+    top: 55%;
+    right: 70%;
+  }
+
+  .circle3 {
+    width: 40px;
+    height: 42px;
+    background: #00a7ff;
+    top: 40%;
+    left: 51%;
+  }
+
+  .circle4 {
+    width: 30px;
+    height: 32px;
+    background: #bcdb20;
+    top: 60%;
+    right: 25%;
+  }
+
+  .circle5 {
+    width: 30px;
+    height: 32px;
+    background: #bcdb20;
+    top: 42%;
+    right: 37%;
+  }
+
+  .bottomImg {
+    z-index: 1;
+    position: absolute;
+    max-width: 100%;
+    height: auto;
+    bottom: 0%;
+  }
+
+  /* Carbon Technology Visualization - Professional 44.01 Style */
+  .carbonTech {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.08));
+  }
+
+  .techVisual {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Animation Classes */
+  .captureCore {
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.95; }
+  }
+
+  .inputStream,
+  .outputStream {
+    animation: fadeInSlide 1.5s ease-out;
+  }
+
+  @keyframes fadeInSlide {
+    from { 
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .analyticsPanel {
+    animation: slideDown 1s ease-out;
+  }
+
+  @keyframes slideDown {
+    from { 
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .molecularViz {
+    animation: fadeIn 2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .dataPoints {
+    animation: appearSequence 2s ease-out;
+  }
+
+  @keyframes appearSequence {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 0.5; transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Responsive tweaks */
+
+  @media (max-width: 1200px) {
+    .img {
+      width: 50vw;
+    }
+
+    .leaf1,
+    .leaf2,
+    .leaf3,
+    .leaf4,
+    .cloud1,
+    .cloud2,
+    .cloud3,
+    .cloud4,
+    .cloud5,
+    .cloud6 {
+      transform: scale(0.9);
+    }
+
+    .circle1,
+    .circle2,
+    .circle3,
+    .circle4,
+    .circle5 {
+      transform: scale(0.9);
+    }
+
+    .carbonTech {
+      width: 450px;
+      height: 450px;
+      top: 60%;
+    }
+  }
+
+  @media (max-width: 993px) {
+    .img {
+      width: 40vw;
+    }
+
+    .leaf1,
+    .leaf2,
+    .leaf3,
+    .leaf4,
+    .cloud1,
+    .cloud2,
+    .cloud3,
+    .cloud4,
+    .cloud5,
+    .cloud6 {
+      transform: scale(0.9);
+    }
+
+    .circle1,
+    .circle2,
+    .circle3,
+    .circle4,
+    .circle5 {
+      transform: scale(0.9);
+    }
+
+    .carbonTech {
+      width: 400px;
+      height: 400px;
+      top: 65%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .brand {
+      span,
+      strong {
+        font-size: 40px;
+      }
+    }
+
+    .subtitle {
+      font-size: 16px;
+    }
+
+    .img {
+      width: 45vw;
+    }
+
+    .leaf1,
+    .leaf2,
+    .leaf3,
+    .leaf4,
+    .cloud1,
+    .cloud2,
+    .cloud3,
+    .cloud4,
+    .cloud5,
+    .cloud6 {
+      transform: scale(0.75);
+    }
+
+    .circle1,
+    .circle2,
+    .circle3,
+    .circle4,
+    .circle5 {
+      transform: scale(0.75);
+    }
+
+    .carbonTech {
+      width: 350px;
+      height: 350px;
+      top: 60%;
+    }
+    
+    .techVisual text {
+      font-size: 8px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .img {
+      width: 50vw;
+    }
+
+    .leaf1,
+    .leaf2,
+    .leaf3,
+    .leaf4,
+    .cloud1,
+    .cloud2,
+    .cloud3,
+    .cloud4,
+    .cloud5,
+    .cloud6 {
+      transform: scale(0.6);
+    }
+
+    .circle1,
+    .circle2,
+    .circle3,
+    .circle4,
+    .circle5 {
+      transform: scale(0.6);
+    }
+
+    .carbonTech {
+      width: 300px;
+      height: 300px;
+      top: 55%;
+    }
+    
+    .analyticsPanel {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .carbonTech {
+      width: 280px;
+      height: 280px;
+      top: 50%;
+    }
+    
+    .molecularViz text,
+    .dataPoints text {
+      display: none;
+    }
+  }
+}

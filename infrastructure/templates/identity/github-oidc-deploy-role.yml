@@ -1,0 +1,142 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions OIDC provider (optional) and CloudFormation deploy role for MinRV v2 bootstrap.
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, staging, production, v4]
+  SystemName:
+    Type: String
+    Default: minrv
+  GitHubOrg:
+    Type: String
+    Default: '4401digitalisation'
+  GitHubRepo:
+    Type: String
+    Default: minrv
+  DeployBranch:
+    Type: String
+    Default: v2
+    Description: Git branch allowed to assume this role (MinRV v2 platform line)
+  CreateOidcProvider:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+    Description: Set false when GitHub OIDC provider already exists in the account
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ''
+    Description: Required when CreateOidcProvider=false (existing provider ARN)
+
+Conditions:
+  ShouldCreateOidcProvider: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: ShouldCreateOidcProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+      ThumbprintList:
+        - 6938fd4d98bab03fa271dd112b49419fef6b8d75
+        - 1c58f23a191dfd66c0e8a4372b2c0939c536dc16
+
+  GitHubActionsDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${SystemName}-${Environment}-github-actions-cfn'
+      Description: !Sub 'GitHub Actions deploy role for ${GitHubOrg}/${GitHubRepo} (${Environment})'
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - ShouldCreateOidcProvider
+                - !Ref GitHubOidcProvider
+                - !Ref ExistingOidcProviderArn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub:
+                  - !Sub 'repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/${DeployBranch}'
+                  - !Sub 'repo:${GitHubOrg}/${GitHubRepo}:environment:${Environment}'
+      ManagedPolicyArns:
+        - !Ref GitHubActionsDeployPolicy
+
+  GitHubActionsDeployPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_107
+            comment: Bootstrap deploy role must manage credentials-bearing resources via CloudFormation
+          - id: CKV_AWS_108
+            comment: Bootstrap deploy role requires broad data-plane access for stack provisioning
+          - id: CKV_AWS_109
+            comment: Bootstrap deploy role must create and attach IAM resources during stack deploys
+          - id: CKV_AWS_110
+            comment: Scoped to GitHub OIDC branch and environment; broad policy is intentional for CFN
+          - id: CKV_AWS_111
+            comment: Bootstrap deploy role requires write access to provision platform stacks
+    Properties:
+      ManagedPolicyName: !Sub '${SystemName}-${Environment}-github-actions-cfn-policy'
+      Description: CloudFormation platform deploy permissions for MinRV v2 stacks
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudFormationDeploy
+            Effect: Allow
+            Action:
+              - cloudformation:*
+            Resource: '*'
+          - Sid: PlatformServices
+            Effect: Allow
+            Action:
+              - s3:*
+              - iam:*
+              - kms:*
+              - ec2:*
+              - rds:*
+              - cognito-idp:*
+              - lambda:*
+              - ecs:*
+              - ecr:*
+              - acm:*
+              - route53:*
+              - logs:*
+              - sns:*
+              - sqs:*
+              - secretsmanager:*
+              - backup:*
+              - backup-storage:*
+              - guardduty:*
+              - securityhub:*
+              - config:*
+              - access-analyzer:*
+              - elasticloadbalancing:*
+              - cloudfront:*
+              - application-autoscaling:*
+              - events:*
+              - cloudwatch:*
+            Resource: '*'
+
+Outputs:
+  GitHubOidcProviderArn:
+    Value: !If
+      - ShouldCreateOidcProvider
+      - !Ref GitHubOidcProvider
+      - !Ref ExistingOidcProviderArn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-GitHubOidcProviderArn'
+  GitHubActionsDeployRoleArn:
+    Value: !GetAtt GitHubActionsDeployRole.Arn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-GitHubActionsDeployRoleArn'
+  GitHubActionsDeployRoleName:
+    Value: !Ref GitHubActionsDeployRole

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Authentication - MinRV Platform</title>
+  <link rel="icon" href="https://i.ibb.co/rRzW1n3T/logo-small.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #FFF5ED 0%, #FFE8D6 50%, #FFF5ED 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Decorative blurred background objects - matching login page */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -197px;
+      left: 0;
+      right: 0;
+      border-radius: 250px;
+      height: 370px;
+      background-color: #ff914d;
+      z-index: 0;
+      filter: blur(140px);
+      opacity: 0.2;
+      pointer-events: none;
+      animation: pulseGlow1 8s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      top: 250px;
+      left: -367px;
+      border-radius: 250px;
+      height: 366px;
+      width: 489px;
+      background-color: #ff914d;
+      z-index: 0;
+      filter: blur(140px);
+      opacity: 0.3;
+      pointer-events: none;
+      animation: pulseGlow2 10s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow1 {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.35;
+        transform: scale(1.1);
+      }
+    }
+
+    @keyframes pulseGlow2 {
+      0%, 100% {
+        opacity: 0.3;
+        transform: translateX(0);
+      }
+      50% {
+        opacity: 0.4;
+        transform: translateX(30px);
+      }
+    }
+
+    /* Animated Clouds - matching login page */
+    .cloud {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .cloud1 {
+      left: -15%;
+      top: 10%;
+      max-width: 600px;
+      height: auto;
+      animation: floatCloud1 20s ease-in-out infinite;
+    }
+
+    .cloud2 {
+      right: -10%;
+      top: 60%;
+      max-width: 500px;
+      height: auto;
+      transform: scaleX(-1);
+      animation: floatCloud2 25s ease-in-out infinite;
+    }
+
+    .cloud3 {
+      left: 40%;
+      top: 5%;
+      max-width: 400px;
+      height: auto;
+      animation: floatCloud3 30s ease-in-out infinite;
+    }
+
+    @keyframes floatCloud1 {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(30px, -20px); }
+      50% { transform: translate(-20px, 10px); }
+      75% { transform: translate(10px, -15px); }
+    }
+
+    @keyframes floatCloud2 {
+      0%, 100% { transform: scaleX(-1) translate(0, 0); }
+      33% { transform: scaleX(-1) translate(-40px, 20px); }
+      66% { transform: scaleX(-1) translate(20px, -10px); }
+    }
+
+    @keyframes floatCloud3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(-25px, 15px) scale(1.05); }
+      50% { transform: translate(15px, -20px) scale(0.95); }
+      75% { transform: translate(-10px, 10px) scale(1.02); }
+    }
+
+    /* CO2 Bubble Animation - matching login page */
+    .co2Container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .co2Bubble {
+      position: absolute;
+      bottom: -50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 145, 77, 0.3), rgba(244, 109, 29, 0.15));
+      border-radius: 50%;
+      font-size: 8px;
+      font-weight: 600;
+      color: rgba(244, 109, 29, 0.8);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 145, 77, 0.3);
+      box-shadow: 
+        0 2px 10px rgba(255, 145, 77, 0.3),
+        inset 0 1px 3px rgba(255, 255, 255, 0.5);
+      animation: riseBubble 10s ease-in infinite;
+    }
+
+    @keyframes riseBubble {
+      0% {
+        bottom: -50px;
+        opacity: 0;
+        transform: translateX(0) scale(0.5);
+      }
+      10% {
+        opacity: 0.8;
+        transform: translateX(0) scale(1);
+      }
+      50% {
+        transform: translateX(30px) scale(1.1);
+      }
+      70% {
+        opacity: 0.6;
+        transform: translateX(-20px) scale(0.9);
+      }
+      85% {
+        opacity: 0.3;
+        transform: translateX(10px) scale(0.7);
+      }
+      100% {
+        bottom: 110%;
+        opacity: 0;
+        transform: translateX(0) scale(0.3);
+      }
+    }
+
+    .co2Bubble::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.6), transparent 60%);
+      animation: bubbleShine 2s ease-in-out infinite;
+    }
+
+    @keyframes bubbleShine {
+      0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.8);
+      }
+      50% {
+        opacity: 0.8;
+        transform: scale(1.2);
+      }
+    }
+
+    /* Main Container */
+    .auth-container {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-radius: 32px;
+      padding: 64px 80px;
+      box-shadow: 
+        0 25px 70px rgba(0, 0, 0, 0.35), 
+        0 10px 25px rgba(0, 0, 0, 0.2),
+        0 0 0 1px rgba(255, 255, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+      animation: containerEnter 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @keyframes containerEnter {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .auth-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 30px 80px rgba(0, 0, 0, 0.4), 
+        0 15px 30px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Shimmer effect on container */
+    .auth-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 200px;
+      background: linear-gradient(180deg, rgba(244, 109, 29, 0.03) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-container::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 145, 77, 0.1) 50%,
+        transparent 70%
+      );
+      animation: shimmer 3s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+
+    .auth-container > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Logo */
+    .logo-container {
+      margin-bottom: 48px;
+      animation: logoFadeIn 1s ease-out 0.2s both;
+    }
+
+    .logo {
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #ff914d 0%, #ff7425 50%, #ff5e00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+      position: relative;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, #1a1a1a 0%, #404040 70%, #2d2d2d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+
+    @keyframes logoFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.85) translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Enhanced Spinner */
+    .spinner-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 48px;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      animation: spin 1.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+    }
+
+    .spinner-ring:nth-child(1) {
+      border-top-color: #ff914d;
+      border-right-color: #ff914d;
+      box-shadow: 0 0 15px rgba(255, 145, 77, 0.3);
+    }
+
+    .spinner-ring:nth-child(2) {
+      border-top-color: #ff7425;
+      border-left-color: #ff7425;
+      animation-delay: -0.35s;
+      width: 85%;
+      height: 85%;
+      top: 7.5%;
+      left: 7.5%;
+      border-width: 2.5px;
+    }
+
+    .spinner-ring:nth-child(3) {
+      border-top-color: #ffb380;
+      border-bottom-color: #ffb380;
+      animation-delay: -0.7s;
+      width: 65%;
+      height: 65%;
+      top: 17.5%;
+      left: 17.5%;
+      border-width: 2px;
+    }
+
+    @keyframes spin {
+      0% { 
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: rotate(180deg) scale(1.05);
+        opacity: 0.9;
+      }
+      100% { 
+        transform: rotate(360deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Center Glow */
+    .spinner-glow {
+      position: absolute;
+      width: 45%;
+      height: 45%;
+      top: 27.5%;
+      left: 27.5%;
+      background: radial-gradient(circle, rgba(255, 145, 77, 0.4), rgba(255, 145, 77, 0.1), transparent);
+      border-radius: 50%;
+      animation: glowPulse 2.5s ease-in-out infinite;
+      filter: blur(10px);
+    }
+
+    @keyframes glowPulse {
+      0%, 100% {
+        transform: scale(0.8);
+        opacity: 0.4;
+      }
+      50% {
+        transform: scale(1.3);
+        opacity: 0.7;
+      }
+    }
+
+    /* Status Icon */
+    .status-icon {
+      font-size: 56px;
+      margin-bottom: 20px;
+      animation: iconEntrance 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.3s both;
+      filter: drop-shadow(0 4px 12px rgba(255, 145, 77, 0.2));
+    }
+
+    @keyframes iconEntrance {
+      0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.15) rotate(10deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    /* Typography */
+    .status-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+      letter-spacing: -0.8px;
+      line-height: 1.2;
+      animation: textFadeIn 0.6s ease-out 0.4s both;
+    }
+
+    .status-subtitle {
+      font-size: 16px;
+      color: #6b7280;
+      font-weight: 500;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      animation: textFadeIn 0.6s ease-out 0.5s both;
+    }
+
+    @keyframes textFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Enhanced Progress Bar */
+    .progress-wrapper {
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, 
+        rgba(255, 145, 77, 0.08) 0%, 
+        rgba(255, 145, 77, 0.12) 50%, 
+        rgba(255, 145, 77, 0.08) 100%);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, 
+        #ff914d 0%, 
+        #ff7425 25%, 
+        #ff914d 50%, 
+        #ff7425 75%, 
+        #ff914d 100%);
+      background-size: 300% 100%;
+      border-radius: 100px;
+      animation: progressFlow 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      box-shadow: 
+        0 0 20px rgba(255, 145, 77, 0.5),
+        0 2px 8px rgba(255, 145, 77, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.3) 50%, 
+        transparent 100%);
+      animation: progressShimmer 1.5s infinite;
+    }
+
+    @keyframes progressFlow {
+      0% {
+        width: 0%;
+        background-position: 0% 50%;
+      }
+      50% {
+        width: 75%;
+        background-position: 100% 50%;
+      }
+      100% {
+        width: 100%;
+        background-position: 200% 50%;
+      }
+    }
+
+    @keyframes progressShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, 
+        rgba(255, 145, 77, 0.12) 0%, 
+        rgba(255, 116, 37, 0.12) 100%);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 145, 77, 0.25);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #ff7425;
+      animation: badgeEntrance 0.6s ease-out 0.6s both;
+      box-shadow: 
+        0 4px 16px rgba(255, 145, 77, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    @keyframes badgeEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge-dot {
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #ff914d, #ff7425);
+      border-radius: 50%;
+      animation: dotPulse 2s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(255, 145, 77, 0.5);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+        box-shadow: 0 0 10px rgba(255, 145, 77, 0.5);
+      }
+      50% {
+        transform: scale(1.4);
+        opacity: 0.8;
+        box-shadow: 0 0 20px rgba(255, 145, 77, 0.7);
+      }
+    }
+
+    /* Success State */
+    .success .status-icon {
+      color: #10b981;
+      animation: successBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes successBounce {
+      0% { transform: scale(0) rotate(-180deg); }
+      60% { transform: scale(1.2) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .success .status-badge {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.12) 100%);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #059669;
+    }
+
+    .success .badge-dot {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+    }
+
+    .success .progress-bar {
+      background: linear-gradient(90deg, #10b981 0%, #059669 50%, #10b981 100%);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Error State */
+    .error .status-icon {
+      color: #ef4444;
+      animation: errorShake 0.5s cubic-bezier(.36,.07,.19,.97);
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+      20%, 40%, 60%, 80% { transform: translateX(8px); }
+    }
+
+    .error .status-badge {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(220, 38, 38, 0.12) 100%);
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #dc2626;
+    }
+
+    .error .badge-dot {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+    }
+
+    /* Footer */
+    .auth-footer {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 145, 77, 0.1);
+      font-size: 12px;
+      color: #9ca3af;
+      font-weight: 500;
+      animation: textFadeIn 0.6s ease-out 0.7s both;
+    }
+
+    /* Loading Animation */
+    @keyframes loadingDots {
+      0%, 80%, 100% { opacity: 0.3; }
+      40% { opacity: 1; }
+    }
+
+    .loading-dots span {
+      animation: loadingDots 1.4s infinite ease-in-out;
+    }
+
+    .loading-dots span:nth-child(1) { animation-delay: 0s; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Responsive Design */
+    @media (max-width: 640px) {
+      .auth-container {
+        padding: 48px 32px;
+        border-radius: 24px;
+      }
+
+      .logo {
+        font-size: 40px;
+      }
+
+      .status-title {
+        font-size: 24px;
+      }
+
+      .status-subtitle {
+        font-size: 14px;
+      }
+
+      .spinner-container {
+        width: 100px;
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Clouds -->
+  <img src="/cloud.png" alt="cloud" class="cloud cloud1" />
+  <img src="/cloud.png" alt="cloud" class="cloud cloud2" />
+  <img src="/cloud.png" alt="cloud" class="cloud cloud3" />
+
+  <!-- CO2 Bubbles Animation -->
+  <div class="co2Container">
+    <div class="co2Bubble" style="left: 10%; animation-delay: 0s; animation-duration: 10s; width: 15px; height: 15px;">CO₂</div>
+    <div class="co2Bubble" style="left: 25%; animation-delay: 1s; animation-duration: 9s; width: 20px; height: 20px;">CO₂</div>
+    <div class="co2Bubble" style="left: 40%; animation-delay: 2s; animation-duration: 11s; width: 12px; height: 12px;">CO₂</div>
+    <div class="co2Bubble" style="left: 55%; animation-delay: 3s; animation-duration: 8s; width: 18px; height: 18px;">CO₂</div>
+    <div class="co2Bubble" style="left: 70%; animation-delay: 4s; animation-duration: 10s; width: 16px; height: 16px;">CO₂</div>
+    <div class="co2Bubble" style="left: 85%; animation-delay: 0.5s; animation-duration: 12s; width: 14px; height: 14px;">CO₂</div>
+    <div class="co2Bubble" style="left: 15%; animation-delay: 2.5s; animation-duration: 9s; width: 22px; height: 22px;">CO₂</div>
+    <div class="co2Bubble" style="left: 30%; animation-delay: 3.5s; animation-duration: 10s; width: 11px; height: 11px;">CO₂</div>
+    <div class="co2Bubble" style="left: 50%; animation-delay: 1.5s; animation-duration: 11s; width: 17px; height: 17px;">CO₂</div>
+    <div class="co2Bubble" style="left: 65%; animation-delay: 4.5s; animation-duration: 8s; width: 19px; height: 19px;">CO₂</div>
+    <div class="co2Bubble" style="left: 80%; animation-delay: 2s; animation-duration: 9s; width: 13px; height: 13px;">CO₂</div>
+    <div class="co2Bubble" style="left: 20%; animation-delay: 3s; animation-duration: 10s; width: 21px; height: 21px;">CO₂</div>
+    <div class="co2Bubble" style="left: 45%; animation-delay: 4s; animation-duration: 11s; width: 15px; height: 15px;">CO₂</div>
+    <div class="co2Bubble" style="left: 60%; animation-delay: 1s; animation-duration: 8s; width: 18px; height: 18px;">CO₂</div>
+    <div class="co2Bubble" style="left: 75%; animation-delay: 0s; animation-duration: 12s; width: 16px; height: 16px;">CO₂</div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="auth-container" id="authContainer">
+    <div class="logo-container">
+      <div class="logo">Min<span>RV</span></div>
+      <div class="logo-subtitle">Carbon Removal Platform</div>
+    </div>
+
+    <div class="spinner-container" id="spinnerContainer">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-glow"></div>
+    </div>
+
+    <div class="status-icon" id="statusIcon">🔐</div>
+    <h1 class="status-title" id="statusTitle">Authenticating</h1>
+    <p class="status-subtitle" id="statusSubtitle">
+      Establishing secure connection with Microsoft<br/>
+      <span class="loading-dots">Please wait<span>.</span><span>.</span><span>.</span></span>
+    </p>
+
+    <div class="progress-wrapper">
+      <div class="progress-bar"></div>
+    </div>
+
+    <div class="status-badge" id="statusBadge">
+      <span class="badge-dot"></span>
+      <span id="badgeText">Secure Connection</span>
+    </div>
+
+    <div class="auth-footer">
+      Protected by enterprise-grade security<br/>
+      © 2025 MinRV Platform. All rights reserved.
+    </div>
+  </div>
+
+  <script>
+    (async function() {
+      console.log('🔐 SSO Callback: Processing authentication...');
+      
+      const urlParams = new URLSearchParams(window.location.search);
+      const sessionId = urlParams.get('session_id');
+      
+      const container = document.getElementById('authContainer');
+      const spinnerContainer = document.getElementById('spinnerContainer');
+      const statusIcon = document.getElementById('statusIcon');
+      const statusTitle = document.getElementById('statusTitle');
+      const statusSubtitle = document.getElementById('statusSubtitle');
+      const badgeText = document.getElementById('badgeText');
+
+      if (sessionId) {
+        try {
+          const API_BASE_URL = window.location.origin.includes('localhost')
+            ? 'http://localhost:4000/api/'
+            : `${window.location.origin}/api/`;
+          
+          console.log('📡 Fetching session:', sessionId.substring(0, 10) + '...');
+          
+          const response = await fetch(`${API_BASE_URL}sso/microsoft/session?session_id=${sessionId}`);
+          
+          if (!response.ok) {
+            throw new Error(`Session fetch failed: ${response.statusText}`);
+          }
+          
+          const result = await response.json();
+          
+          if (!result.success || !result.data) {
+            throw new Error('Invalid session data received');
+          }
+          
+          const authData = result.data;
+          console.log('✅ Authentication successful');
+          
+          const authDataStorage = {
+            tokens: {
+              AccessToken: authData.tokens.accessToken,
+              IdToken: authData.tokens.idToken,
+              RefreshToken: authData.tokens.refreshToken || authData.tokens.accessToken,
+              TokenType: 'Bearer',
+              ExpiresIn: 3600
+            },
+            roles: authData.roles,
+            userId: authData.userId,
+            tenantId: authData.tenantId,
+            loginTime: authData.loginTime,
+            name: authData.name,
+            email: authData.email
+          };
+          
+          localStorage.setItem("auth", JSON.stringify(authDataStorage));
+          localStorage.setItem("jwttoken", JSON.stringify(authDataStorage.tokens.AccessToken));
+          
+          console.log('✅ Credentials stored securely');
+          
+          // Success Animation
+          spinnerContainer.style.display = 'none';
+          container.classList.add('success');
+          statusIcon.textContent = '✓';
+          statusTitle.textContent = 'Authentication Successful!';
+          statusSubtitle.innerHTML = `Welcome back, <strong>${authData.name}</strong><br/>Redirecting to your dashboard...`;
+          badgeText.textContent = 'Authenticated';
+          
+          setTimeout(() => {
+            window.location.href = '/process';
+          }, 1500);
+          
+        } catch (err) {
+          console.error('❌ Authentication error:', err);
+          
+          // Error Animation
+          spinnerContainer.style.display = 'none';
+          container.classList.add('error');
+          statusIcon.textContent = '✕';
+          statusTitle.textContent = 'Authentication Failed';
+          statusSubtitle.innerHTML = 'Unable to complete authentication<br/>Redirecting to login page...';
+          badgeText.textContent = 'Error Occurred';
+          
+          setTimeout(() => {
+            window.location.href = '/login?error=sso_failed';
+          }, 2500);
+        }
+      } else {
+        console.error('❌ No session ID provided');
+        
+        // Error Animation
+        spinnerContainer.style.display = 'none';
+        container.classList.add('error');
+        statusIcon.textContent = '✕';
+        statusTitle.textContent = 'Invalid Session';
+        statusSubtitle.innerHTML = 'No authentication data received<br/>Redirecting to login page...';
+        badgeText.textContent = 'Session Error';
+        
+        setTimeout(() => {
+          window.location.href = '/login?error=no_data';
+        }, 2500);
+      }
+    })();
+  </script>
+</body>
+</html>

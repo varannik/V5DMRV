@@ -1,0 +1,287 @@
+.graphShell {
+  position: relative;
+  width: 100%;
+  height: min(72vh, 720px);
+  min-height: 480px;
+  border-radius: 16px;
+  border: 1px solid rgba(10, 22, 34, 0.1);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(249, 115, 22, 0.06), transparent 40%),
+    linear-gradient(180deg, #fbfcfd 0%, #f4f6f8 100%);
+  overflow: hidden;
+}
+
+.minimap {
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.node {
+  width: 220px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(10, 22, 34, 0.12);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(10, 22, 34, 0.06);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.node:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(10, 22, 34, 0.1);
+}
+
+.nodeSelected {
+  border-color: #f97316;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+}
+
+.nodeHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nodeIcon {
+  display: inline-flex;
+  color: rgba(10, 22, 34, 0.55);
+  font-size: 14px;
+}
+
+.nodeTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0a1622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nodeToggle {
+  border: none;
+  background: rgba(10, 22, 34, 0.06);
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(10, 22, 34, 0.7);
+}
+
+.nodeValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0a1622;
+  margin-bottom: 6px;
+}
+
+.nodeTypeTag {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(10, 22, 34, 0.06);
+  color: rgba(10, 22, 34, 0.55);
+}
+
+.handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: #f97316 !important;
+  border: 2px solid #fff !important;
+}
+
+.node_result {
+  border-color: rgba(249, 115, 22, 0.45);
+  background: linear-gradient(180deg, #fff7ed 0%, #fff 70%);
+}
+
+.node_result .nodeTypeTag {
+  background: rgba(249, 115, 22, 0.15);
+  color: #c2410c;
+}
+
+.node_aggregation {
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.node_aggregation .nodeTypeTag {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+}
+
+.node_sequestration {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.node_sequestration .nodeTypeTag {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.nodeComplete {
+  border-color: rgba(22, 163, 74, 0.55) !important;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 70%);
+}
+
+.nodeComplete .nodeTypeTag {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.node_activity {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.node_activity .nodeTypeTag {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+
+.node_formula {
+  border-style: dashed;
+}
+
+.node_emissionFactor {
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.node_emissionFactor .nodeTypeTag {
+  background: rgba(168, 85, 247, 0.12);
+  color: #7e22ce;
+}
+
+.node_measurement,
+.node_constant {
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+.node_adjustment {
+  border-color: rgba(234, 179, 8, 0.45);
+}
+
+.edgeOperator {
+  position: absolute;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0a1622;
+  background: #fff;
+  border: 1px solid rgba(10, 22, 34, 0.12);
+  border-radius: 999px;
+  padding: 2px 7px;
+  z-index: 1;
+}
+
+.edgeAnimated :global(.react-flow__edge-path) {
+  stroke-dasharray: 6 4;
+  animation: edgeFlow 1s linear infinite;
+}
+
+@keyframes edgeFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.sidePanelHero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sidePanelValue {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0a1622;
+}
+
+.sidePanelValue span {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(10, 22, 34, 0.55);
+}
+
+.sidePanelCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.sidePanelSection {
+  margin-top: 20px;
+}
+
+.sidePanelSection h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sidePanelList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: rgba(10, 22, 34, 0.75);
+}
+
+.sidePanelMuted {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(10, 22, 34, 0.55);
+  line-height: 1.5;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.toolbarHint {
+  font-size: 13px;
+  color: rgba(10, 22, 34, 0.55);
+}
+
+.skeletonCanvas {
+  height: min(72vh, 720px);
+  min-height: 480px;
+  border-radius: 16px;
+  border: 1px dashed rgba(10, 22, 34, 0.12);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(10, 22, 34, 0.03),
+    rgba(10, 22, 34, 0.03) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.errorBox {
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: #fff5f5;
+  text-align: center;
+}
+
+.errorBox p {
+  margin: 0 0 12px;
+  color: #991b1b;
+}

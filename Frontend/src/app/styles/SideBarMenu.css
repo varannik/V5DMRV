@@ -1,0 +1,269 @@
+/* Sidebar Container */
+.siderContainer {
+  position: relative;
+  background-color: transparent;
+  transition: all 0.3s ease;
+  z-index: 100;
+  height: 100vh;
+}
+
+.siderContainer.hideNav {
+  position: absolute;
+  left: -300px;
+}
+
+.siderContainer.showNav {
+  left: 0;
+}
+
+/* ========== CUSTOM SIDER STYLES ========== */
+.custom-sider {
+  background: #0a1622 !important; /* Solid dark theme */
+  height: calc(100vh - 32px) !important;
+  margin: 16px 8px 16px 16px !important;
+  border-radius: 20px !important; /* Curved edges */
+  display: flex !important;
+  flex-direction: column !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  overflow: visible !important; /* Allow collapse btn to overflow */
+  position: relative;
+}
+
+.custom-sider.collapsed {
+  width: 80px !important;
+  flex: 0 0 80px !important;
+  max-width: 80px !important;
+  min-width: 80px !important;
+}
+
+/* ========== SIDEBAR LOGO ========== */
+.sidebar-logo {
+  padding: 32px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logo-main {
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff !important;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.logo-tagline {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.sidebar-mode-switch {
+  padding: 0 16px 12px;
+}
+
+.sidebar-mode-segmented.ant-segmented {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px !important;
+  padding: 3px !important;
+}
+
+.sidebar-mode-segmented .ant-segmented-item {
+  color: rgba(255, 255, 255, 0.55) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+}
+
+.sidebar-mode-segmented .ant-segmented-item-selected {
+  background: linear-gradient(135deg, #ff6b35 0%, #e85d2a 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.35);
+}
+
+.sidebar-mode-icon-btn {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #ff6b35;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.sidebar-mode-icon-btn:hover {
+  background: rgba(255, 107, 53, 0.15);
+  border-color: rgba(255, 107, 53, 0.35);
+}
+
+/* ========== MENU STYLES ========== */
+.custom-menu.ant-menu {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 8px !important;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.custom-menu .ant-menu-item,
+.custom-menu .ant-menu-submenu-title {
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-weight: 500;
+  margin: 4px 0 !important;
+  border-radius: 10px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  transition: all 0.2s ease !important;
+}
+
+.custom-menu .ant-menu-item:hover,
+.custom-menu .ant-menu-submenu-title:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+}
+
+.custom-menu .ant-menu-item-selected {
+  background: rgba(223, 118, 38, 0.1) !important;
+  color: #df7626 !important;
+  font-weight: 600 !important;
+}
+
+.custom-menu .ant-menu-item-selected .anticon {
+  color: #df7626 !important;
+}
+
+/* ========== PROFILE SECTION (NEAT & REFINED) ========== */
+.sidebar-profile {
+  margin: 16px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapsed .sidebar-profile {
+  margin: 16px 8px;
+  padding: 8px;
+  justify-content: center;
+}
+
+.profile-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: #df7626;
+  border: 2px solid #0a1622;
+  border-radius: 50%;
+}
+
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.profile-role {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.logout-button {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 4px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.logout-button:hover {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* ========== COLLAPSE BUTTON ========== */
+.custom-collapse-btn {
+  position: absolute;
+  right: -12px;
+  top: 32px;
+  width: 24px;
+  height: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  z-index: 101;
+  transition: all 0.2s ease;
+}
+
+.custom-collapse-btn:hover {
+  border-color: #00bfa5;
+  transform: scale(1.05);
+}
+
+/* ========== MOBILE STYLES ========== */
+.closeBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: white;
+  cursor: pointer;
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  .siderContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+  .closeBtn {
+    display: block;
+  }
+  .custom-collapse-btn {
+    display: none;
+  }
+}

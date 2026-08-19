@@ -1,0 +1,55 @@
+environment: production
+aws_account_id: "333333333333"
+region: eu-west-1
+promotion_source: staging
+change_control: required
+platform_branch: v2
+stack_order:
+  - name: minrv-production-oidc
+    template: infrastructure/templates/identity/github-oidc-deploy-role.yml
+    parameters_file: infrastructure/parameters/production/oidc.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-production-shared
+    template: infrastructure/templates/shared/globals.yml
+    parameters_file: infrastructure/parameters/production/shared.json
+    capabilities: []
+  - name: minrv-production-network
+    template: infrastructure/templates/networking/vpc.yml
+    parameters_file: infrastructure/parameters/production/network.json
+    capabilities: []
+  - name: minrv-production-security
+    template: infrastructure/templates/security/kms-and-secrets.yml
+    parameters_file: infrastructure/parameters/production/security.json
+    capabilities: []
+  - name: minrv-production-token
+    template: infrastructure/templates/identity/pre-token-claim-injector.yml
+    parameters_file: infrastructure/parameters/production/token.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-production-identity
+    template: infrastructure/templates/identity/cognito-core.yml
+    parameters_file: infrastructure/parameters/production/identity.json
+    capabilities: []
+  - name: minrv-production-storage
+    template: infrastructure/templates/storage/log-archive.yml
+    parameters_file: infrastructure/parameters/production/storage.json
+    capabilities: []
+  - name: minrv-production-db
+    template: infrastructure/templates/databases/aurora-postgres.yml
+    parameters_file: infrastructure/parameters/production/db.json
+    capabilities: [CAPABILITY_IAM]
+  - name: minrv-production-compute
+    template: infrastructure/templates/compute/ecs-fargate-platform.yml
+    parameters_file: infrastructure/parameters/production/compute.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-production-monitoring
+    template: infrastructure/templates/monitoring/observability.yml
+    parameters_file: infrastructure/parameters/production/monitoring.json
+    capabilities: []
+  - name: minrv-production-backup
+    template: infrastructure/templates/backup/aws-backup.yml
+    parameters_file: infrastructure/parameters/production/backup.json
+    capabilities: []
+  - name: minrv-production-compliance
+    template: infrastructure/templates/compliance/security-baseline.yml
+    parameters_file: infrastructure/parameters/production/compliance.json
+    capabilities: [CAPABILITY_NAMED_IAM]

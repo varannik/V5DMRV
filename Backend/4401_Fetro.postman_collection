@@ -1,0 +1,1105 @@
+{
+	"info": {
+		"_postman_id": "d7501a29-c4de-4527-b854-6a783a75309a",
+		"name": "Fetro Copy",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "38645609"
+	},
+	"item": [
+		{
+			"name": "Projects",
+			"item": [
+				{
+					"name": "saveProject",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": \"5da4f750-f861-4d64-b641-17bcabc6ea5b\",\n  \"name\": \"Project 2 - Carbon Capture & Storage Site B\",\n  \"description\": \"Full-scale CO2 capture, compression, transport, and storage operations at Site B\",\n  \"project_type\": \"Carbon Capture\",\n  \"location\": \"POINT(13.0827 80.2707)\",\n  \"coordinates\": \"(13.0827, 80.2707)\",\n  \"start_date\": \"2025-03-01\",\n  \"end_date\": \"2027-02-28\",\n  \"expected_carbon_reduction\": 15000,\n  \"status\": \"active\",\n  \"verification_status\": \"pending\",\n  \"metadata\": { \"region\": \"East Zone\", \"priority\": \"critical\" }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:4000/api/projects",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"projects"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "project_update",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tenant_id\": \"5da4f750-f861-4d64-b641-17bcabc6ea5b\",\n    \"name\": \"Updated Carbon Capture Initiative\",\n    \"description\": \"Revised project description for 2025 phase\",\n    \"project_type\": \"Carbon Capture\",\n    \"location\": \"Gujarat, India\",\n    \"coordinates\": \"23.0225,72.5714\",\n    \"start_date\": \"2025-01-15\",\n    \"end_date\": \"2025-12-31\",\n    \"expected_carbon_reduction\": 1450,\n    \"status\": \"Active\",\n    \"verification_status\": \"Verified\",\n    \"metadata\": { \"region\": \"East Zone\", \"priority\": \"critical\" }\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:4000/api/projects/0a1dd375-c22c-4517-ad81-f7145b45f091",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"projects",
+								"0a1dd375-c22c-4517-ad81-f7145b45f091"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Project_delete",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tenant_id\": \"346b4986-d00b-410b-8030-c1db00565864\"\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:4000/api/projects/b4685ef4-e680-4295-9713-e7a629c34330",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"projects",
+								"b4685ef4-e680-4295-9713-e7a629c34330"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getAllProjectsByTenantId",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:4000/api/projects/5da4f750-f861-4d64-b641-17bcabc6ea5b",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"projects",
+								"5da4f750-f861-4d64-b641-17bcabc6ea5b"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Subproject_Delete",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Subproject_Update",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tenant_id\": \"2d792651-758c-45fc-b4fe-d12765c159a4\",\n    \"project_id\": \"2f70a855-25b7-464d-8bb7-fa71cd7774d0\",\n    \"name\": \"Updated Subproject\",\n    \"description\": \"Updated desc\",\n    \"subproject_type\": \"Afforestation\",\n    \"area_hectares\": 75,\n    \"status\": \"Active\"\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:4000/api/subprojects/fdff616e-bac1-4e10-b7ad-51d91276f019",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"subprojects",
+								"fdff616e-bac1-4e10-b7ad-51d91276f019"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "saveSubProject",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": \"13ad00d1-9c2d-4889-90ba-37e8ab46c466\",\n  \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\n  \"name\": \"Compression & Storage Unit B2\",\n  \"description\": \"CO2 compression and storage operations at Project 2 site B\",\n  \"subproject_type\": \"Compression & Storage\",\n  \"area_hectares\": 35,\n  \"status\": \"active\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:4000/api/subprojects",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"subprojects"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getAllSubProject",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{Token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:4000/api/subprojects/14ec0147-a7bd-469c-8d14-b82d867e8810/5326698a-61c6-47b0-b032-5d664347236c",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "4000",
+							"path": [
+								"api",
+								"subprojects",
+								"14ec0147-a7bd-469c-8d14-b82d867e8810",
+								"5326698a-61c6-47b0-b032-5d664347236c"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search_API",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "login",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"hemas12348513@gmail.com\",\n    \"password\": \"Pass@1234\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "register",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"hemas12348513@gmail.com\",\n  \"password\": \"Pass@1234\",\n  \"companyName\": \"TestCorp\",\n  \"industry\": \"Medical\",\n  \"fullName\": \"Hemas\",\n  \"mobile\": \"+9112345670\",\n  \"role\": \"SuperAdmin\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/register",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "registry",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "2cf7b492-3c1c-427c-8e48-75469fbf28d8",
+						"disabled": true
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/14ec0147-a7bd-469c-8d14-b82d867e8810/5326698a-61c6-47b0-b032-5d664347236c/debce61b-1aed-4c65-a59f-1bbbba87475d/registries",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"14ec0147-a7bd-469c-8d14-b82d867e8810",
+						"5326698a-61c6-47b0-b032-5d664347236c",
+						"debce61b-1aed-4c65-a59f-1bbbba87475d",
+						"registries"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "methodology",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "2cf7b492-3c1c-427c-8e48-75469fbf28d8",
+						"disabled": true
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/14ec0147-a7bd-469c-8d14-b82d867e8810/5326698a-61c6-47b0-b032-5d664347236c/debce61b-1aed-4c65-a59f-1bbbba87475d/registries/puro/methodologies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"14ec0147-a7bd-469c-8d14-b82d867e8810",
+						"5326698a-61c6-47b0-b032-5d664347236c",
+						"debce61b-1aed-4c65-a59f-1bbbba87475d",
+						"registries",
+						"puro",
+						"methodologies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get schema",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "2cf7b492-3c1c-427c-8e48-75469fbf28d8"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/e6bbb205-4a80-474e-aefa-ef9df39261e6/5e8403a5-6c6d-4a60-864f-831f0174ee4a/c0dda979-53b4-4041-92e6-0d7f149b376c/registries/puro/methodologies/C03000000",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"e6bbb205-4a80-474e-aefa-ef9df39261e6",
+						"5e8403a5-6c6d-4a60-864f-831f0174ee4a",
+						"c0dda979-53b4-4041-92e6-0d7f149b376c",
+						"registries",
+						"puro",
+						"methodologies",
+						"C03000000"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "abc123xyz456demo789"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/verify-apikey",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"verify-apikey"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "csvDownload",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/templates/download/5da4f750-f861-4d64-b641-17bcabc6ea5b/0a1dd375-c22c-4517-ad81-f7145b45f091/C03000000",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"templates",
+						"download",
+						"5da4f750-f861-4d64-b641-17bcabc6ea5b",
+						"0a1dd375-c22c-4517-ad81-f7145b45f091",
+						"C03000000"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "csvUpload",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Hemalatha Sakthivel.CANVENDOR/Desktop/measurements_C03000000_template.csv"
+						},
+						{
+							"key": "csv_type",
+							"value": "methodology_measurements",
+							"type": "text"
+						},
+						{
+							"key": "methodology_code",
+							"value": "C03000000",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/measurements/upload-csv",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"measurements",
+						"upload-csv"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "getMeasurements API",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/measurements/flat?project_id=0a1dd375-c22c-4517-ad81-f7145b45f091&subproject_id=a309f8a1-5276-4165-9663-5875bb66b162&methodology=C03000000",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"measurements",
+						"flat"
+					],
+					"query": [
+						{
+							"key": "project_id",
+							"value": "0a1dd375-c22c-4517-ad81-f7145b45f091"
+						},
+						{
+							"key": "subproject_id",
+							"value": "a309f8a1-5276-4165-9663-5875bb66b162"
+						},
+						{
+							"key": "methodology",
+							"value": "C03000000"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Manual_Input",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/manual-input/5da4f750-f861-4d64-b641-17bcabc6ea5b/C03000000/0a1dd375-c22c-4517-ad81-f7145b45f091",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"manual-input",
+						"5da4f750-f861-4d64-b641-17bcabc6ea5b",
+						"C03000000",
+						"0a1dd375-c22c-4517-ad81-f7145b45f091"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload_Json_API",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"measurements\" :[\r\n     {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_reversal\",\r\n        \"description\": \"Potential emissions from CO2 reversal or leakage\",\r\n        \"value\": \"10\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"quarterly\",\r\n        \"measurement_method\": \"monitoring_network|leakage_detection\",\r\n        \"validation_rules\": \"min_value:0;max_value:1000;max_percentage_of_stored:0.005;critical_threshold:0.001;accuracy_requirement:\u00b12%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"buffer_requirement\": 0.02,\r\n            \"acceptable_annual_leakage\": 0.001\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"fluid_data\",\r\n        \"parameter\": \"m_fluid\",\r\n        \"description\": \"Mass flow rate of fluid in the system\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"kg/hr\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"mass_flow_meters|coriolis_meters\",\r\n        \"validation_rules\": \"min_value:100;max_value:500000;optimal_range:1000|100000;accuracy_requirement:\u00b12%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calibration_frequency\": \"quarterly\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"fluid_data\",\r\n        \"parameter\": \"F_CO2_mass_frac\",\r\n        \"description\": \"CO2 mass fraction in the fluid stream\",\r\n        \"value\": \"1\",\r\n        \"unit\": \"fraction\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"gas_chromatography|infrared_spectroscopy\",\r\n        \"validation_rules\": \"min_value:0.0001;max_value:1;typical_range:0.001|0.99;accuracy_requirement:\u00b11%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calibration_frequency\": \"monthly\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"fluid_data\",\r\n        \"parameter\": \"F_supplier\",\r\n        \"description\": \"Supplier or source of the fluid/CO2 stream\",\r\n        \"value\": \"test\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"categorical\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"required;min_length:2;max_length:200;format:alphanumeric_with_spaces\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"fluid_data\",\r\n        \"parameter\": \"F_eligible_source\",\r\n        \"description\": \"Flag indicating if the CO2 source is eligible under methodology\",\r\n        \"value\": \"TRUE\",\r\n        \"unit\": \"boolean\",\r\n        \"data_type\": \"boolean\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:true|false;required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"verification_required\": true,\r\n            \"documentation_required\": \"source_eligibility_assessment\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_released\",\r\n        \"description\": \"Total emissions released during the process\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"emission_monitoring_system|calculation_based\",\r\n        \"validation_rules\": \"min_value:0;max_value:100000;warning_threshold:1000;accuracy_requirement:\u00b15%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"reporting_threshold\": 0.1\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_capture\",\r\n        \"description\": \"Energy consumption and associated emissions from capture operations\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"energy_meters|emission_factors\",\r\n        \"validation_rules\": \"min_value:0;max_value:50000;typical_range:100|10000;max_percentage_of_captured:0.25;accuracy_requirement:\u00b13%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"benchmark_range\": [\r\n                0.1,\r\n                0.2\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_transport\",\r\n        \"description\": \"Emissions from CO2 transport to storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"monthly\",\r\n        \"measurement_method\": \"transport_tracking|emission_factors\",\r\n        \"validation_rules\": \"min_value:0;max_value:10000;max_percentage_of_captured:0.05;accuracy_requirement:\u00b15%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"benchmark_range\": [\r\n                0.001,\r\n                0.05\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_injection\",\r\n        \"description\": \"Energy consumption and emissions from CO2 injection\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"energy_meters|emission_factors\",\r\n        \"validation_rules\": \"min_value:0;max_value:20000;max_percentage_of_captured:0.1;accuracy_requirement:\u00b13%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"benchmark_range\": [\r\n                0.02,\r\n                0.08\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_ECO\",\r\n        \"description\": \"Emissions from equipment, construction, and operations lifecycle\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"annual\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min_value:0;max_value:100000;amortization_period:20;max_percentage_of_captured:0.15;accuracy_requirement:\u00b110%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"benchmark_range\": [\r\n                0.05,\r\n                0.1\r\n            ],\r\n            \"calculation_method\": \"lifecycle_assessment\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.516Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_emissions\",\r\n        \"parameter\": \"E_MA\",\r\n        \"description\": \"Emissions from maintenance activities\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"monthly\",\r\n        \"measurement_method\": \"activity_tracking|emission_factors\",\r\n        \"validation_rules\": \"min_value:0;max_value:5000;max_percentage_of_captured:0.05;accuracy_requirement:\u00b15%\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"benchmark_range\": [\r\n                0.01,\r\n                0.03\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.517Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"infrastructure_data\",\r\n        \"parameter\": \"new_transport_infra\",\r\n        \"description\": \"Indicator for new transport infrastructure constructed\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"boolean\",\r\n        \"data_type\": \"boolean\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:true|false;required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"emission_allocation_required\": true,\r\n            \"additional_documentation_required\": true\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.517Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"infrastructure_data\",\r\n        \"parameter\": \"new_storage_infra\",\r\n        \"description\": \"Indicator for new storage infrastructure constructed\",\r\n        \"value\": \"TRUE\",\r\n        \"unit\": \"boolean\",\r\n        \"data_type\": \"boolean\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:true|false;required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"emission_allocation_required\": true,\r\n            \"minimum_capacity_certification\": 10000,\r\n            \"additional_documentation_required\": true\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"quality_control\",\r\n        \"parameter\": \"measurement_error\",\r\n        \"description\": \"Estimated or calculated measurement error/uncertainty\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min_value:0;max_value:10;acceptable_threshold:5;optimal_range:1|3;required_confidence_level:0.95\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation_method\": \"uncertainty_analysis\",\r\n            \"propagation_method\": \"monte_carlo_or_analytical\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"quality_control\",\r\n        \"parameter\": \"measurement_frequency\",\r\n        \"description\": \"Frequency of measurements taken\",\r\n        \"value\": \"daily\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"categorical\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:continuous|hourly|daily|weekly|monthly|quarterly|annual;required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"minimum_frequency_by_parameter\": {\r\n                \"m_fluid\": \"continuous\",\r\n                \"E_capture\": \"continuous\",\r\n                \"E_reversal\": \"monthly\",\r\n                \"E_injection\": \"continuous\",\r\n                \"F_CO2_mass_frac\": \"continuous\"\r\n            }\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"administrative_data\",\r\n        \"parameter\": \"permit_number\",\r\n        \"description\": \"Official permit number for storage operations\",\r\n        \"value\": \"test\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"text\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"required;format:alphanumeric;min_length:5;max_length:50;unique\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"expiry_date_required\": true,\r\n            \"issuing_authority_required\": true\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"administrative_data\",\r\n        \"parameter\": \"site_description\",\r\n        \"description\": \"Detailed description of the capture and storage site\",\r\n        \"value\": \"test\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"text\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"required;min_length:100;max_length:10000;required_elements:location_coordinates|geological_formation_type|storage_capacity|depth_of_formation|cap_rock_characteristics\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"geographic_coordinates_required\": true\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"administrative_data\",\r\n        \"parameter\": \"audit_reference\",\r\n        \"description\": \"Reference number for audit and verification reports\",\r\n        \"value\": \"test\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"text\",\r\n        \"frequency\": \"annual\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"required;format:alphanumeric;min_length:5;max_length:50;unique_per_period\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"accreditation_required\": true,\r\n            \"third_party_verifier_required\": true\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-10-07T10:59:41.518Z\",\r\n        \"project_id\": \"0a1dd375-c22c-4517-ad81-f7145b45f091\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"administrative_data\",\r\n        \"parameter\": \"instrument_description\",\r\n        \"description\": \"Description of measurement instruments and equipment used\",\r\n        \"value\": \"test\",\r\n        \"unit\": \"text\",\r\n        \"data_type\": \"text\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"required;min_length:50;max_length:5000;required_elements:instrument_type|manufacturer|model_number|accuracy_specification|calibration_date|calibration_frequency\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"certification_required\": true\r\n        }\r\n    }\r\n]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/measurements/upload-json",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"measurements",
+						"upload-json"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Run_Validation_API",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"measurements\" :[\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_distance\",\r\n        \"description\": \"Distance from capture facility to storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"km\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:0;max:1000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_mode\",\r\n        \"description\": \"Method of CO2 transport to storage\",\r\n        \"value\": \"NaN\",\r\n        \"unit\": \"categorical\",\r\n        \"data_type\": \"categorical\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:pipeline|truck|ship|rail\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_emissions\",\r\n        \"description\": \"GHG emissions from CO2 transport\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"monthly\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:0;max:0.1\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"injection_rate\",\r\n        \"description\": \"Rate of CO2 injection into storage formation\",\r\n        \"value\": \"1\",\r\n        \"unit\": \"tCO2/day\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"mass_flow_meters|coriolis_meters\",\r\n        \"validation_rules\": \"min:1;max:10000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"mass_flow_meters\",\r\n                \"coriolis_meters\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"injection_pressure\",\r\n        \"description\": \"Pressure at which CO2 is injected\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"pressure_transducers\",\r\n        \"validation_rules\": \"min:50;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"pressure_transducers\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"formation_pressure\",\r\n        \"description\": \"Pressure in storage formation\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"downhole_pressure_gauges\",\r\n        \"validation_rules\": \"min:50;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"downhole_pressure_gauges\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"storage_efficiency\",\r\n        \"description\": \"Fraction of captured CO2 successfully stored\",\r\n        \"value\": \"95\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:95;max:100\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"co2_injected / co2_captured * 100\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"atmospheric_monitoring\",\r\n        \"description\": \"CO2 concentrations around storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"atmospheric_monitoring_network\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"atmospheric_monitoring_network\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"groundwater_monitoring\",\r\n        \"description\": \"Chemical composition of groundwater\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"various\",\r\n        \"data_type\": \"chemical_analysis\",\r\n        \"frequency\": \"quarterly\",\r\n        \"measurement_method\": \"water_sampling|chemical_analysis\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"water_sampling\",\r\n                \"chemical_analysis\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"seismic_monitoring\",\r\n        \"description\": \"Seismic activity around storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"richter_scale\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"seismometers\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"seismometers\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"co2_purity\",\r\n        \"description\": \"Purity of captured CO2 stream\",\r\n        \"value\": \"95\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"daily\",\r\n        \"measurement_method\": \"gas_chromatography|infrared_spectroscopy\",\r\n        \"validation_rules\": \"min:95;max:99.9\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"gas_chromatography\",\r\n                \"infrared_spectroscopy\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"compression_energy\",\r\n        \"description\": \"Energy consumed for CO2 compression\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"kWh/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:100;max:500\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"air_flow_rate\",\r\n        \"description\": \"Volumetric flow rate of air through capture system\",\r\n        \"value\": \"1000\",\r\n        \"unit\": \"m3/hr\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"flow_meters|pressure_differential\",\r\n        \"validation_rules\": \"min:1000;max:1000000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"flow_meters\",\r\n                \"pressure_differential\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"inlet_co2_concentration\",\r\n        \"description\": \"CO2 concentration in ambient air entering capture system\",\r\n        \"value\": \"350\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"NDIR_analyzer|electrochemical_sensor\",\r\n        \"validation_rules\": \"min:350;max:500\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"NDIR_analyzer\",\r\n                \"electrochemical_sensor\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"outlet_co2_concentration\",\r\n        \"description\": \"CO2 concentration in air leaving capture system\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"NDIR_analyzer|electrochemical_sensor\",\r\n        \"validation_rules\": \"min:100;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"NDIR_analyzer\",\r\n                \"electrochemical_sensor\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"capture_efficiency\",\r\n        \"description\": \"Percentage of CO2 captured from air stream\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:50;max:95\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"(inlet_co2 - outlet_co2) / inlet_co2 * 100\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"co2_capture_rate\",\r\n        \"description\": \"Mass rate of CO2 captured from atmosphere\",\r\n        \"value\": \"1\",\r\n        \"unit\": \"tCO2/day\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:1;max:10000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"air_flow_rate * (inlet_co2 - outlet_co2) * air_density * 24\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"electrical_energy_consumption\",\r\n        \"description\": \"Electrical energy consumed by capture system\",\r\n        \"value\": \"10\",\r\n        \"unit\": \"kWh\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"power_meters|energy_monitoring_system\",\r\n        \"validation_rules\": \"min:0\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"power_meters\",\r\n                \"energy_monitoring_system\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"thermal_energy_consumption\",\r\n        \"description\": \"Thermal energy consumed for sorbent regeneration\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"kWh_thermal\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"heat_meters|steam_flow_meters\",\r\n        \"validation_rules\": \"min:0\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"heat_meters\",\r\n                \"steam_flow_meters\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"energy_intensity\",\r\n        \"description\": \"Total energy consumption per tonne CO2 captured\",\r\n        \"value\": \"1500\",\r\n        \"unit\": \"kWh/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:1500;max:3000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"(electrical_energy + thermal_energy) / co2_captured\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"compression_pressure\",\r\n        \"description\": \"Final pressure of compressed CO2\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"pressure_transducers\",\r\n        \"validation_rules\": \"min:100;max:300\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"pressure_transducers\"\r\n            ]\r\n        }\r\n    }\r\n]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/validate-measurements?subproject_id=a309f8a1-5276-4165-9663-5875bb66b162&methodology_code=C03000000",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"validate-measurements"
+					],
+					"query": [
+						{
+							"key": "subproject_id",
+							"value": "a309f8a1-5276-4165-9663-5875bb66b162"
+						},
+						{
+							"key": "methodology_code",
+							"value": "C03000000"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "getMonitorDashboard",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "2cf7b492-3c1c-427c-8e48-75469fbf28d8",
+						"disabled": true
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/monitor",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"monitor"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "runCalculationEngine",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"subprojectId\": \"a309f8a1-5276-4165-9663-5875bb66b162\",\n    \"methodologyCode\": \"C03000000\",\n    \"startTime\": \"2025-10-07T00:00:00Z\", \n    \"endTime\": \"2025-10-08T00:00:00Z\"\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/calculate",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"calculate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "generateReport",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/generate-report",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"generate-report"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "dataValidationDashboard",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/data/8b1b860a-18e7-45cd-94e6-b13aa83b95a9/9bd37c0b-bab5-4a5f-be03-822f95ffc56f",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"data",
+						"8b1b860a-18e7-45cd-94e6-b13aa83b95a9",
+						"9bd37c0b-bab5-4a5f-be03-822f95ffc56f"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "editAndUpdate API-old",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"measurements\" :[\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_distance\",\r\n        \"description\": \"Distance from capture facility to storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"km\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:0;max:1000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_mode\",\r\n        \"description\": \"Method of CO2 transport to storage\",\r\n        \"value\": \"NaN\",\r\n        \"unit\": \"categorical\",\r\n        \"data_type\": \"categorical\",\r\n        \"frequency\": \"constant\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"categories:pipeline|truck|ship|rail\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"transport_data\",\r\n        \"parameter\": \"transport_emissions\",\r\n        \"description\": \"GHG emissions from CO2 transport\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"tCO2e/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"monthly\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:0;max:0.1\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"injection_rate\",\r\n        \"description\": \"Rate of CO2 injection into storage formation\",\r\n        \"value\": \"1\",\r\n        \"unit\": \"tCO2/day\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"mass_flow_meters|coriolis_meters\",\r\n        \"validation_rules\": \"min:1;max:10000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"mass_flow_meters\",\r\n                \"coriolis_meters\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"injection_pressure\",\r\n        \"description\": \"Pressure at which CO2 is injected\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"pressure_transducers\",\r\n        \"validation_rules\": \"min:50;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"pressure_transducers\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"formation_pressure\",\r\n        \"description\": \"Pressure in storage formation\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"downhole_pressure_gauges\",\r\n        \"validation_rules\": \"min:50;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"downhole_pressure_gauges\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"storage_data\",\r\n        \"parameter\": \"storage_efficiency\",\r\n        \"description\": \"Fraction of captured CO2 successfully stored\",\r\n        \"value\": \"95\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:95;max:100\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"co2_injected / co2_captured * 100\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"atmospheric_monitoring\",\r\n        \"description\": \"CO2 concentrations around storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"atmospheric_monitoring_network\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"atmospheric_monitoring_network\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"groundwater_monitoring\",\r\n        \"description\": \"Chemical composition of groundwater\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"various\",\r\n        \"data_type\": \"chemical_analysis\",\r\n        \"frequency\": \"quarterly\",\r\n        \"measurement_method\": \"water_sampling|chemical_analysis\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"water_sampling\",\r\n                \"chemical_analysis\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.157Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"monitoring_data\",\r\n        \"parameter\": \"seismic_monitoring\",\r\n        \"description\": \"Seismic activity around storage site\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"richter_scale\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"seismometers\",\r\n        \"validation_rules\": \"baseline_required\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"seismometers\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"co2_purity\",\r\n        \"description\": \"Purity of captured CO2 stream\",\r\n        \"value\": \"95\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"daily\",\r\n        \"measurement_method\": \"gas_chromatography|infrared_spectroscopy\",\r\n        \"validation_rules\": \"min:95;max:99.9\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"gas_chromatography\",\r\n                \"infrared_spectroscopy\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"compression_energy\",\r\n        \"description\": \"Energy consumed for CO2 compression\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"kWh/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:100;max:500\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {}\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"air_flow_rate\",\r\n        \"description\": \"Volumetric flow rate of air through capture system\",\r\n        \"value\": \"1000\",\r\n        \"unit\": \"m3/hr\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"flow_meters|pressure_differential\",\r\n        \"validation_rules\": \"min:1000;max:1000000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"flow_meters\",\r\n                \"pressure_differential\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"inlet_co2_concentration\",\r\n        \"description\": \"CO2 concentration in ambient air entering capture system\",\r\n        \"value\": \"350\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"NDIR_analyzer|electrochemical_sensor\",\r\n        \"validation_rules\": \"min:350;max:500\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"NDIR_analyzer\",\r\n                \"electrochemical_sensor\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"outlet_co2_concentration\",\r\n        \"description\": \"CO2 concentration in air leaving capture system\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"ppm\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"NDIR_analyzer|electrochemical_sensor\",\r\n        \"validation_rules\": \"min:100;max:400\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"NDIR_analyzer\",\r\n                \"electrochemical_sensor\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"capture_efficiency\",\r\n        \"description\": \"Percentage of CO2 captured from air stream\",\r\n        \"value\": \"50\",\r\n        \"unit\": \"percent\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:50;max:95\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"(inlet_co2 - outlet_co2) / inlet_co2 * 100\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"capture_data\",\r\n        \"parameter\": \"co2_capture_rate\",\r\n        \"description\": \"Mass rate of CO2 captured from atmosphere\",\r\n        \"value\": \"1\",\r\n        \"unit\": \"tCO2/day\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:1;max:10000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"air_flow_rate * (inlet_co2 - outlet_co2) * air_density * 24\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"electrical_energy_consumption\",\r\n        \"description\": \"Electrical energy consumed by capture system\",\r\n        \"value\": \"10\",\r\n        \"unit\": \"kWh\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"power_meters|energy_monitoring_system\",\r\n        \"validation_rules\": \"min:0\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"power_meters\",\r\n                \"energy_monitoring_system\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"thermal_energy_consumption\",\r\n        \"description\": \"Thermal energy consumed for sorbent regeneration\",\r\n        \"value\": \"0\",\r\n        \"unit\": \"kWh_thermal\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"heat_meters|steam_flow_meters\",\r\n        \"validation_rules\": \"min:0\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"heat_meters\",\r\n                \"steam_flow_meters\"\r\n            ]\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"energy_consumption\",\r\n        \"parameter\": \"energy_intensity\",\r\n        \"description\": \"Total energy consumption per tonne CO2 captured\",\r\n        \"value\": \"1500\",\r\n        \"unit\": \"kWh/tCO2\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"calculated\",\r\n        \"measurement_method\": \"\",\r\n        \"validation_rules\": \"min:1500;max:3000\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"calculation\": \"(electrical_energy + thermal_energy) / co2_captured\"\r\n        }\r\n    },\r\n    {\r\n        \"timestamp\": \"2025-09-30T10:07:22.156Z\",\r\n        \"project_id\": \"492f6eb2-6179-4349-929f-6d05f2feb8ab\",\r\n        \"subproject_id\": \"fadbb84a-dd06-4e12-a9a5-9a591502c902\",\r\n        \"methodology_code\": \"C03000000\",\r\n        \"data_category\": \"compression_data\",\r\n        \"parameter\": \"compression_pressure\",\r\n        \"description\": \"Final pressure of compressed CO2\",\r\n        \"value\": \"100\",\r\n        \"unit\": \"bar\",\r\n        \"data_type\": \"numeric\",\r\n        \"frequency\": \"continuous\",\r\n        \"measurement_method\": \"pressure_transducers\",\r\n        \"validation_rules\": \"min:100;max:300\",\r\n        \"uncertainty\": null,\r\n        \"metadata\": {\r\n            \"measurement_methods\": [\r\n                \"pressure_transducers\"\r\n            ]\r\n        }\r\n    }\r\n]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/measurements/upload-json",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"measurements",
+						"upload-json"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "s3_data_fetch",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/s3data/2d792651-758c-45fc-b4fe-d12765c159a4/ef5cd0c7-6e1c-4be4-99b2-4ee0ac9ad2ef/fetch?startDate=2025-09-05&endDate=2025-09-06",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"s3data",
+						"2d792651-758c-45fc-b4fe-d12765c159a4",
+						"ef5cd0c7-6e1c-4be4-99b2-4ee0ac9ad2ef",
+						"fetch"
+					],
+					"query": [
+						{
+							"key": "startDate",
+							"value": "2025-09-05"
+						},
+						{
+							"key": "endDate",
+							"value": "2025-09-06"
+						},
+						{
+							"key": "year",
+							"value": "2025",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "s3_data_update",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"updates\": [\n      {\n        \"file_key\": \"2025/09/2025-09-03/data-2025-09-03.csv\",\n        \"Datetime\": \"2025-09-03 00:00:00\",\n        \"CO2 Flowrate (kg/hr)\": \"960.00\",\n        \"Water flowrate (m3/hr)\": \"9.60\",\n        \"Liquid Tracer flowrate(L/hr)\": \"0.57\",\n        \"Injection Pressure (bar)\": \"91.50\",\n        \"HASA-4 Tubing Pressure (bar)\": \"87.00\",\n        \"HASA-4 Annulus Pressure (bar)\": \"29.00\",\n        \"Water to  CO2 Ratio\": \"10.00\",\n        \"CO2_Purity_percentage\": \"99.00\",\n        \"Total Energy (KWh)\": \"650.00\",\n        \"CO2 Totalizer(Kg)\": \"129600.00\"\n      }\n    ]\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/s3data/update",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"s3data",
+						"update"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Visualization_TotalRecords",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "Visualization_graph",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/visualization/2d792651-758c-45fc-b4fe-d12765c159a4/ef5cd0c7-6e1c-4be4-99b2-4ee0ac9ad2ef/all-flow-metrics?startDate=2025-09-01&endDate=2025-09-02",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"visualization",
+						"2d792651-758c-45fc-b4fe-d12765c159a4",
+						"ef5cd0c7-6e1c-4be4-99b2-4ee0ac9ad2ef",
+						"all-flow-metrics"
+					],
+					"query": [
+						{
+							"key": "startDate",
+							"value": "2025-09-01"
+						},
+						{
+							"key": "endDate",
+							"value": "2025-09-02"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Visualization_pressure_bar",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{Token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:4000/api/visualization/d80d31f1-b5fb-463e-85c0e79d7951702c/9b5f9863-9d40-45cf-939b-4b1e51ca9b7d/all-pressure-metrics?startDate=2025-09-01&endDate=2025-09-02",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"visualization",
+						"d80d31f1-b5fb-463e-85c0e79d7951702c",
+						"9b5f9863-9d40-45cf-939b-4b1e51ca9b7d",
+						"all-pressure-metrics"
+					],
+					"query": [
+						{
+							"key": "startDate",
+							"value": "2025-09-01"
+						},
+						{
+							"key": "endDate",
+							"value": "2025-09-02"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "Token",
+			"value": "",
+			"type": "string",
+			"description": "Paste a fresh Cognito access token. Never commit real JWTs."
+		}
+	]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "production"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "VpcCidr",
+    "ParameterValue": "10.60.0.0/16"
+  }
+]

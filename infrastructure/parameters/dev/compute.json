@@ -1,0 +1,22 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "dev"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "DatabaseName",
+    "ParameterValue": "minrv_dev"
+  },
+  {
+    "ParameterKey": "BackendImageTag",
+    "ParameterValue": "20260701-195752-47d85f1"
+  },
+  {
+    "ParameterKey": "FrontendImageTag",
+    "ParameterValue": "20260701-195752-47d85f1"
+  }
+]

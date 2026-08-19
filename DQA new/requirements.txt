@@ -1,0 +1,43 @@
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.5.0
+redis>=4.0.0
+numpy>=1.21.0
+pandas>=1.5.0
+openpyxl>=3.1.0
+openai>=1.0.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.6  # Required for file uploads
+
+joblib>=1.3.0
+scikit-learn>=1.3.0
+
+# Deep Learning
+torch>=2.1.0
+
+# MLflow for experiment tracking and model versioning
+mlflow>=2.9.0
+mlflow-skinny>=2.9.0
+boto3>=1.28.0  # Required for MLflow S3 artifact storage (MinIO)
+psycopg2-binary>=2.9.0  # Required for MLflow PostgreSQL backend
+
+# Azure dependencies
+azure-storage-blob>=12.19.0
+azure-keyvault-secrets>=4.7.0
+azure-monitor-opentelemetry>=1.0.0
+
+# Monitoring and logging
+structlog>=23.2.0
+prometheus-client>=0.19.0
+
+# Testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+httpx>=0.25.0
+
+# Development
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.7.0
+
+pydantic-settings>=2.0.0

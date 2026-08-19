@@ -1,0 +1,166 @@
+.NavBarCon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 20px;
+  padding-block: 12px;
+  max-width: 1500px;
+  margin: auto;
+  position: relative;
+  z-index: 10;
+
+    .lading_logo {
+      font-size: 22px;
+      font-weight: 700;
+      padding-block: 20px;
+      color: #1e293b;
+      text-align: left;
+
+      .logo_highlight {
+        color: #df7626;
+      }
+    }
+
+  .MenuCon {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 32px;
+    margin: 0;
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+
+    .menuItem {
+      font-size: 15px;
+      color: var(--color-secondary);
+      font-weight: 400;
+    }
+
+    .btnOuterCon {
+      background: linear-gradient(to bottom, white, rgb(255, 255, 255, 0.1));
+      padding: 2px;
+      border-radius: 50px;
+    }
+
+    .btnAction {
+      border-radius: 50px;
+      border: 2px solid transparent;
+      padding: 8px 20px;
+      color: #fff;
+      cursor: pointer;
+      background-color: var(--color-primary) !important;
+      height: 40px;
+      font-size: 14px;
+      font-weight: 400;
+      padding-inline: 32px;
+    }
+
+    .leftObj {
+      display: none;
+    }
+  }
+
+  .actionCon {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px;
+    box-shadow: inset 4px 0px 6px rgba(0, 0, 0, 0.1);
+    background-color: rgb(223, 118, 38, 0.1);
+    border-radius: 100px;
+    backdrop-filter: blur(45px);
+  }
+
+  .burger {
+    display: none;
+    cursor: pointer;
+    font-size: 28px;
+    color: #1e293b;
+  }
+}
+
+/* Tablet + Mobile */
+
+@media (max-width: 1540px) {
+  .NavBarCon {
+    padding-inline: 60px;
+  }
+}
+
+@media (max-width: 780px) {
+  .NavBarCon {
+    padding-inline: 20px;
+
+    .MenuCon {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      background: #fff;
+      padding: 20px;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+
+      /* Hidden by default */
+      transform: translateY(-100%);
+      opacity: 0;
+
+      .closeIcon {
+        position: inherit;
+        top: 20px;
+        right: 20px;
+        z-index: 1;
+        color: var(--color-secondary);
+      }
+
+      .leftObj {
+        display: block;
+        position: absolute;
+        top: -100px;
+        right: -123px;
+        border-radius: 250px;
+        height: 227px;
+        width: 243px;
+        background-color: var(--color-primary);
+        z-index: 0;
+        filter: blur(140px);
+        opacity: 0.3;
+      }
+    }
+
+    .MenuCon.showMenu {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .burger {
+      display: block;
+    }
+    .menuBtnItem {
+      width: 100%;
+    }
+    .actionCon {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      border-radius: 16px;
+    }
+
+    .userIcon {
+      display: none;
+    }
+    .btnOuterCon {
+      background: linear-gradient(to bottom, white, rgb(255, 255, 255, 0.1));
+      padding: 2px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    .btnAction {
+      width: 100% !important;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "v4"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "AlertEmail",
+    "ParameterValue": "security-alerts-dev@example.com"
+  }
+]

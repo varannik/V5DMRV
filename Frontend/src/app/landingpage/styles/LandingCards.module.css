@@ -1,0 +1,242 @@
+.LandingCards {
+  display: flex;
+  flex-direction: column;
+  gap: 300px;
+  align-items: center;
+  padding-block: 140px;
+  position: relative;
+
+  .card {
+    position: relative;
+    max-width: 1500px;
+    min-height: 200px;
+    border-radius: 24px;
+    padding: 40px;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 40px;
+    justify-content: center;
+    align-items: center;
+
+    h3 {
+      font-size: 40px;
+      font-weight: 500;
+      color: white;
+    }
+    p {
+      font-size: 24px;
+      font-weight: 400;
+      color: white;
+      line-height: 40px;
+    }
+  }
+  .container1 {
+    .card {
+      background-image: linear-gradient(to right, #242915, #7c8d48);
+
+      img {
+        margin-top: -170px;
+        width: 468px;
+        height: auto;
+      }
+
+      /* .rightCon {
+        width: 500px;
+      } */
+    }
+  }
+
+  .container2 {
+    .card {
+      background-image: linear-gradient(to right, #7c8d48, #242915);
+      img {
+        margin-top: -170px;
+        width: 450px;
+        height: auto;
+      }
+    }
+  }
+
+  .cloud2 {
+    max-width: 500px;
+    height: auto;
+    top: 49%;
+    right: -2%;
+    transform: rotateX(178deg);
+    position: absolute;
+    z-index: 1;
+    opacity: 0.5;
+  }
+  .cloud1 {
+    max-width: 450px;
+    height: auto;
+    position: absolute;
+    z-index: 1;
+    left: -2%;
+    top: -3%;
+    transform: rotate(192deg);
+    opacity: 0.5;
+  }
+
+  .rightObj {
+    position: absolute;
+    top: 49%;
+    right: -5%;
+    border-radius: 250px;
+    height: 366px;
+    width: 489px;
+    background-color: var(--color-primary);
+    z-index: -1;
+    filter: blur(80px);
+    opacity: 0.3;
+  }
+  .leftObj {
+    position: absolute;
+    top: 0%;
+    left: -8%;
+    border-radius: 250px;
+    height: 366px;
+    width: 489px;
+    background-color: var(--color-primary);
+    z-index: -1;
+    filter: blur(80px);
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 1540px) {
+  .LandingCards {
+    padding-inline: 60px;
+    .container1 {
+      .card {
+        img {
+          margin-top: -170px;
+          width: 368px;
+        }
+      }
+    }
+    .container2 {
+      .card {
+        img {
+          margin-top: -170px;
+          width: 350px;
+        }
+      }
+    }
+
+    .cloud2 {
+      max-width: 400px;
+      top: 52%;
+      right: -2%;
+    }
+    .cloud1 {
+      max-width: 350px;
+      left: -2%;
+      top: -2%;
+    }
+  }
+}
+@media (max-width: 1100px) {
+  .LandingCards {
+    .card {
+      max-width: 1500px;
+      grid-template-columns: repeat(1, auto);
+    }
+    .container1 {
+      .card {
+        .rightCon {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        img {
+          margin-top: 0px;
+          max-width: 168px;
+        }
+      }
+    }
+    .container2 {
+      .card {
+        display: flex;
+        flex-direction: column-reverse;
+        .leftCon {
+          width: 100%;
+          /* overflow: hidden; */
+          /* object-fit: cover;
+          object-position: top; */
+        }
+        img {
+          margin-top: 0px;
+          width: 100%;
+          height: auto;
+        }
+      }
+    }
+  }
+}
+@media (max-width: 780px) {
+  .LandingCards {
+    padding-inline: 20px;
+    padding-block: 80px;
+    gap: 20px;
+    .card {
+      max-width: 1500px;
+      grid-template-columns: repeat(1, auto);
+      padding: 24px 16px;
+
+      h3 {
+        font-size: 28px;
+      }
+      p {
+        font-size: 16px;
+
+        line-height: 24px;
+      }
+    }
+    .container1 {
+      .card {
+        .rightCon {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        img {
+          margin-top: 0px;
+          max-width: 168px;
+        }
+      }
+    }
+    .container2 {
+      .card {
+        display: flex;
+        flex-direction: column-reverse;
+        .leftCon {
+          width: 100%;
+          /* overflow: hidden; */
+          /* object-fit: cover;
+          object-position: top; */
+        }
+        img {
+          margin-top: 0px;
+          width: 100%;
+          height: auto;
+        }
+      }
+    }
+
+    .cloud2 {
+      max-width: 188px;
+      top: 54%;
+      right: -2%;
+    }
+    .cloud1 {
+      max-width: 192px;
+      left: -10%;
+      top: -2%;
+    }
+  }
+}

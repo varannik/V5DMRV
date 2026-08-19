@@ -1,0 +1,7 @@
+{
+  "SystemName": "minrv",
+  "DatabaseName": "minrv",
+  "VpcCidr": "10.40.0.0/16",
+  "AlertEmail": "security-alerts@example.com",
+  "AwsRegion": "eu-west-1"
+}

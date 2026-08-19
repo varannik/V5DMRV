@@ -1,0 +1,4 @@
+component_id,blueprint_key,component_name,input_key,value,unit
+cmp_REPLACE_WITH_REAL_ID,,Example Component,feedstock_mass,12.5,t
+cmp_REPLACE_WITH_REAL_ID,,Example Component,emissions_factor,0.042,tCO2e/t
+cmp_REPLACE_WITH_REAL_ID,,Example Component,volume_material_per_mass,1.85,m3/t

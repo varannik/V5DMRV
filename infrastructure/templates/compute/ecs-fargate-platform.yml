@@ -1,0 +1,407 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ECS Fargate cluster, task definitions, and services for MinRV frontend and backend.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  BackendImageTag:
+    Type: String
+    Default: latest
+  FrontendImageTag:
+    Type: String
+    Default: latest
+  DesiredCount:
+    Type: Number
+    Default: 1
+    Description: Tasks per service (use 2+ in production)
+  DatabaseName:
+    Type: String
+    Default: minrv
+  IsometricApiBase:
+    Type: String
+    Default: https://api.sandbox.isometric.com
+    Description: Isometric Certify/Registry API base URL
+  BedrockModelId:
+    Type: String
+    Default: eu.anthropic.claude-sonnet-4-5-20250929-v1:0
+    Description: Amazon Bedrock inference profile ID for on-demand LLM features
+  DatasentinelEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Enable DataSentinel DQ Platform BFF (set true for v4; leave false for pre-deploy)
+  AssignPublicIp:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: ENABLED when VPC NatGatewayMode=None (public app subnets); DISABLED with NAT
+
+Resources:
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub '${SystemName}-${Environment}-ecs'
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  BackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/ecs/${SystemName}/${Environment}/backend'
+      RetentionInDays: 30
+      KmsKeyId: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  FrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/ecs/${SystemName}/${Environment}/frontend'
+      RetentionInDays: 30
+      KmsKeyId: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadAppSecrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource:
+                  - !ImportValue
+                      Fn::Sub: '${SystemName}-${Environment}-DbSecretArn'
+                  - !ImportValue
+                      Fn::Sub: '${SystemName}-${Environment}-IsometricSecretArn'
+                  - !ImportValue
+                      Fn::Sub: '${SystemName}-${Environment}-DataSentinelSecretArn'
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                Resource:
+                  - !ImportValue
+                      Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  BackendTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: BackendAppAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                  - s3:ListBucket
+                Resource:
+                  - !Sub
+                    - 'arn:aws:s3:::${Bucket}'
+                    - Bucket: !ImportValue
+                        Fn::Sub: '${SystemName}-${Environment}-AppDataBucketName'
+                  - !Sub
+                    - 'arn:aws:s3:::${Bucket}/*'
+                    - Bucket: !ImportValue
+                        Fn::Sub: '${SystemName}-${Environment}-AppDataBucketName'
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/*'
+                  - arn:aws:bedrock:*::foundation-model/*
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*'
+              - Effect: Allow
+                Action:
+                  - aws-marketplace:ViewSubscriptions
+                  - aws-marketplace:Subscribe
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - cognito-idp:SignUp
+                  - cognito-idp:ConfirmSignUp
+                  - cognito-idp:ResendConfirmationCode
+                  - cognito-idp:InitiateAuth
+                  - cognito-idp:ForgotPassword
+                  - cognito-idp:ConfirmForgotPassword
+                  - cognito-idp:GlobalSignOut
+                  - cognito-idp:AdminAddUserToGroup
+                  - cognito-idp:AdminCreateUser
+                  - cognito-idp:AdminDeleteUser
+                  - cognito-idp:AdminGetUser
+                  - cognito-idp:AdminListGroupsForUser
+                  - cognito-idp:AdminRemoveUserFromGroup
+                  - cognito-idp:AdminUpdateUserAttributes
+                  - cognito-idp:ListUsers
+                  - cognito-idp:DescribeUserPool
+                Resource:
+                  - !ImportValue
+                      Fn::Sub: '${SystemName}-${Environment}-UserPoolArn'
+
+  FrontendTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: FrontendBedrockAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/*'
+                  - arn:aws:bedrock:*::foundation-model/*
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*'
+              - Effect: Allow
+                Action:
+                  - aws-marketplace:ViewSubscriptions
+                  - aws-marketplace:Subscribe
+                Resource: '*'
+
+  BackendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub '${SystemName}-${Environment}-backend'
+      Cpu: '1024'
+      Memory: '2048'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt BackendTaskRole.Arn
+      ContainerDefinitions:
+        - Name: backend
+          Image: !Sub
+            - '${RepoUri}:${Tag}'
+            - RepoUri: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-BackendRepoUri'
+              Tag: !Ref BackendImageTag
+          Essential: true
+          PortMappings:
+            - ContainerPort: 4000
+              Protocol: tcp
+          Environment:
+            - Name: AWS_REGION
+              Value: !Ref AWS::Region
+            - Name: NODE_ENV
+              Value: production
+            - Name: PORT
+              Value: '4000'
+            - Name: COGNITO_USER_POOL_ID
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-UserPoolId'
+            - Name: COGNITO_CLIENT_ID
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-UserPoolClientId'
+            - Name: DB_HOST
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AuroraWriterEndpoint'
+            - Name: DB_NAME
+              Value: !Ref DatabaseName
+            - Name: DB_USER
+              Value: minrv_master
+            - Name: S3_BUCKET_NAME
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppDataBucketName'
+            - Name: AVATAR_BUCKET_NAME
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppDataBucketName'
+            - Name: S3_BUCKET
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppDataBucketName'
+            - Name: FRONTEND_URL
+              Value: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppBaseUrl'
+            - Name: ISOMETRIC_API_BASE
+              Value: !Ref IsometricApiBase
+            - Name: BEDROCK_MODEL_ID
+              Value: !Ref BedrockModelId
+            - Name: DATASENTINEL_ENABLED
+              Value: !Ref DatasentinelEnabled
+            - Name: ENABLE_PURO_INTEGRATION
+              Value: 'true'
+            - Name: PURO_API_BASE
+              Value: 'https://api.portal.puro.earth'
+            - Name: PURO_ALLOW_PRODUCTION_WRITES
+              Value: 'false'
+          Secrets:
+            - Name: DB_PASSWORD
+              ValueFrom: !Sub
+                - '${SecretArn}:password::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-DbSecretArn'
+            - Name: ISOMETRIC_ACCESS_TOKEN
+              ValueFrom: !Sub
+                - '${SecretArn}:ISOMETRIC_ACCESS_TOKEN::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-IsometricSecretArn'
+            - Name: ISOMETRIC_CLIENT_SECRET
+              ValueFrom: !Sub
+                - '${SecretArn}:ISOMETRIC_CLIENT_SECRET::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-IsometricSecretArn'
+            - Name: DATASENTINEL_API_URL
+              ValueFrom: !Sub
+                - '${SecretArn}:DATASENTINEL_API_URL::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-DataSentinelSecretArn'
+            - Name: DATASENTINEL_CLIENT_ID
+              ValueFrom: !Sub
+                - '${SecretArn}:DATASENTINEL_CLIENT_ID::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-DataSentinelSecretArn'
+            - Name: DATASENTINEL_CLIENT_SECRET
+              ValueFrom: !Sub
+                - '${SecretArn}:DATASENTINEL_CLIENT_SECRET::'
+                - SecretArn: !ImportValue
+                    Fn::Sub: '${SystemName}-${Environment}-DataSentinelSecretArn'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref BackendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  FrontendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub '${SystemName}-${Environment}-frontend'
+      Cpu: '512'
+      Memory: '1024'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt FrontendTaskRole.Arn
+      ContainerDefinitions:
+        - Name: frontend
+          Image: !Sub
+            - '${RepoUri}:${Tag}'
+            - RepoUri: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-FrontendRepoUri'
+              Tag: !Ref FrontendImageTag
+          Essential: true
+          PortMappings:
+            - ContainerPort: 3000
+              Protocol: tcp
+          Environment:
+            - Name: NODE_ENV
+              Value: production
+            - Name: PORT
+              Value: '3000'
+            - Name: HOSTNAME
+              Value: 0.0.0.0
+            - Name: AWS_REGION
+              Value: !Ref AWS::Region
+            - Name: BEDROCK_MODEL_ID
+              Value: !Ref BedrockModelId
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FrontendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  BackendService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: !Sub '${SystemName}-${Environment}-backend'
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref BackendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 60
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: !Ref AssignPublicIp
+          SecurityGroups:
+            - !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppTaskSgId'
+          Subnets: !Split
+            - ','
+            - !ImportValue
+              Fn::Sub: '${SystemName}-${Environment}-AppSubnetIds'
+      LoadBalancers:
+        - ContainerName: backend
+          ContainerPort: 4000
+          TargetGroupArn: !ImportValue
+            Fn::Sub: '${SystemName}-${Environment}-BackendTargetGroupArn'
+      DeploymentConfiguration:
+        MaximumPercent: 200
+        MinimumHealthyPercent: 100
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+
+  FrontendService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: !Sub '${SystemName}-${Environment}-frontend'
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref FrontendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 60
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: !Ref AssignPublicIp
+          SecurityGroups:
+            - !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppTaskSgId'
+          Subnets: !Split
+            - ','
+            - !ImportValue
+              Fn::Sub: '${SystemName}-${Environment}-AppSubnetIds'
+      LoadBalancers:
+        - ContainerName: frontend
+          ContainerPort: 3000
+          TargetGroupArn: !ImportValue
+            Fn::Sub: '${SystemName}-${Environment}-FrontendTargetGroupArn'
+      DeploymentConfiguration:
+        MaximumPercent: 200
+        MinimumHealthyPercent: 100
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+
+Outputs:
+  ClusterArn:
+    Value: !Ref Cluster
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-EcsClusterArn'
+  BackendServiceName:
+    Value: !GetAtt BackendService.Name
+  FrontendServiceName:
+    Value: !GetAtt FrontendService.Name

@@ -1,0 +1,297 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Security Hub, GuardDuty, Config, and Access Analyzer baseline. Enable Amazon Inspector v2 separately (CLI or console) in eu-west-1 if not managed at org level.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  EnableAccessAnalyzer:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: ACCOUNT analyzers are limited to one per account. Set false when minrv-dev (or another) analyzer already exists.
+  EnableSecurityHub:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Security Hub Hub is account-scoped; set false if already enabled.
+  EnableGuardDuty:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: GuardDuty detector is regional; set false if a detector already exists.
+  EnableConfig:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: AWS Config allows one recorder per region; set false when minrv-dev-config already exists.
+
+Conditions:
+  CreateAccessAnalyzer: !Equals [!Ref EnableAccessAnalyzer, 'true']
+  CreateSecurityHub: !Equals [!Ref EnableSecurityHub, 'true']
+  CreateGuardDuty: !Equals [!Ref EnableGuardDuty, 'true']
+  CreateConfig: !Equals [!Ref EnableConfig, 'true']
+
+Resources:
+  # Always present so the stack can succeed when account-scoped services are skipped.
+  # WaitConditionHandle needs no IAM beyond CloudFormation (unlike SSM PutParameter).
+  ComplianceBaselineMarker:
+    Type: AWS::CloudFormation::WaitConditionHandle
+
+  SecurityHub:
+    Type: AWS::SecurityHub::Hub
+    Condition: CreateSecurityHub
+
+  GuardDutyDetector:
+    Type: AWS::GuardDuty::Detector
+    Condition: CreateGuardDuty
+    Properties:
+      Enable: true
+      FindingPublishingFrequency: FIFTEEN_MINUTES
+
+  ConfigAccessLogBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateConfig
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: S3 access-log sink bucket; access logging not applicable
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::AccountId}-config-access'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  ConfigBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateConfig
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::AccountId}-config'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LoggingConfiguration:
+        DestinationBucketName: !Ref ConfigAccessLogBucket
+        LogFilePrefix: config/
+
+  ConfigBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateConfig
+    Properties:
+      Bucket: !Ref ConfigBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AWSConfigBucketPermissionsCheck
+            Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt ConfigBucket.Arn
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+          - Sid: AWSConfigBucketExistenceCheck
+            Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action: s3:ListBucket
+            Resource: !GetAtt ConfigBucket.Arn
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+          - Sid: AWSConfigBucketDelivery
+            Effect: Allow
+            Principal:
+              Service: config.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub '${ConfigBucket.Arn}/AWSLogs/${AWS::AccountId}/Config/*'
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+                s3:x-amz-acl: bucket-owner-full-control
+
+  # Native Config::ConfigurationRecorder + DeliveryChannel deadlock in CloudFormation
+  # (recorder create tries to start before channel exists). Bootstrap via Lambda instead.
+  ConfigBootstrapRole:
+    Type: AWS::IAM::Role
+    Condition: CreateConfig
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ConfigBootstrap
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - config:PutConfigurationRecorder
+                  - config:DeleteConfigurationRecorder
+                  - config:DescribeConfigurationRecorders
+                  - config:DescribeConfigurationRecorderStatus
+                  - config:PutDeliveryChannel
+                  - config:DeleteDeliveryChannel
+                  - config:DescribeDeliveryChannels
+                  - config:StartConfigurationRecorder
+                  - config:StopConfigurationRecorder
+                Resource: '*'
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig'
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: config.amazonaws.com
+        - PolicyName: DeadLetterQueueAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sqs:SendMessage
+                Resource: !GetAtt ConfigBootstrapDlq.Arn
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:GenerateDataKey
+                Resource: !ImportValue
+                  Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  ConfigBootstrapDlq:
+    Type: AWS::SQS::Queue
+    Condition: CreateConfig
+    Properties:
+      QueueName: !Sub '${SystemName}-${Environment}-config-bootstrap-dlq'
+      MessageRetentionPeriod: 1209600
+      KmsMasterKeyId: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  ConfigBootstrapFunction:
+    Type: AWS::Lambda::Function
+    Condition: CreateConfig
+    DependsOn: ConfigBucketPolicy
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_115
+            comment: Reserved concurrency not set; one-shot CFN custom resource, dev pool keeps unreserved headroom
+          - id: CKV_AWS_117
+            comment: Config bootstrap calls public AWS Config API only; VPC would require NAT with no benefit
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt ConfigBootstrapRole.Arn
+      Timeout: 120
+      DeadLetterConfig:
+        TargetArn: !GetAtt ConfigBootstrapDlq.Arn
+      Code:
+        ZipFile: |
+          import json
+          import urllib.request
+          import boto3
+
+          config = boto3.client('config')
+
+          def respond(event, context, status, reason='', data=None):
+              body = json.dumps({
+                  'Status': status,
+                  'Reason': reason or f'See {context.log_stream_name}',
+                  'PhysicalResourceId': event.get('PhysicalResourceId')
+                      or event['ResourceProperties']['RecorderName'],
+                  'StackId': event['StackId'],
+                  'RequestId': event['RequestId'],
+                  'LogicalResourceId': event['LogicalResourceId'],
+                  'Data': data or {},
+              })
+              req = urllib.request.Request(
+                  event['ResponseURL'],
+                  data=body.encode('utf-8'),
+                  headers={'content-type': '', 'content-length': str(len(body))},
+                  method='PUT',
+              )
+              urllib.request.urlopen(req)
+
+          def handler(event, context):
+              props = event['ResourceProperties']
+              recorder = props['RecorderName']
+              channel = props['DeliveryChannelName']
+              bucket = props['S3BucketName']
+              role_arn = props['RoleArn']
+              try:
+                  if event['RequestType'] == 'Delete':
+                      try:
+                          config.stop_configuration_recorder(ConfigurationRecorderName=recorder)
+                      except Exception:
+                          pass
+                      try:
+                          config.delete_delivery_channel(DeliveryChannelName=channel)
+                      except Exception:
+                          pass
+                      try:
+                          config.delete_configuration_recorder(ConfigurationRecorderName=recorder)
+                      except Exception:
+                          pass
+                      respond(event, context, 'SUCCESS')
+                      return
+
+                  config.put_configuration_recorder(
+                      ConfigurationRecorder={
+                          'name': recorder,
+                          'roleARN': role_arn,
+                          'recordingGroup': {
+                              'allSupported': True,
+                              'includeGlobalResourceTypes': True,
+                          },
+                      }
+                  )
+                  config.put_delivery_channel(
+                      DeliveryChannel={'name': channel, 's3BucketName': bucket}
+                  )
+                  config.start_configuration_recorder(ConfigurationRecorderName=recorder)
+                  respond(event, context, 'SUCCESS', data={'RecorderName': recorder})
+              except Exception as exc:
+                  respond(event, context, 'FAILED', reason=str(exc))
+                  raise
+
+  ConfigBootstrap:
+    Type: Custom::ConfigBootstrap
+    Condition: CreateConfig
+    Properties:
+      ServiceToken: !GetAtt ConfigBootstrapFunction.Arn
+      RecorderName: !Sub '${SystemName}-${Environment}-config'
+      DeliveryChannelName: !Sub '${SystemName}-${Environment}-config-channel'
+      S3BucketName: !Ref ConfigBucket
+      RoleArn: !Sub 'arn:aws:iam::${AWS::AccountId}:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig'
+
+  AccessAnalyzer:
+    Type: AWS::AccessAnalyzer::Analyzer
+    Condition: CreateAccessAnalyzer
+    Properties:
+      AnalyzerName: !Sub '${SystemName}-${Environment}-analyzer'
+      Type: ACCOUNT

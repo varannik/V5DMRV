@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: IAM role for MinRV local developer deployments (assume from IAM user; mirrors GitHub deploy permissions).
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, staging, production, v4]
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  LocalDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${SystemName}-${Environment}-local-deploy'
+      Description: !Sub 'Local developer deploy role for MinRV ${Environment}'
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Ref LocalDeployPolicy
+
+  LocalDeployPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_107
+            comment: Local deploy role must manage credentials-bearing resources via CloudFormation
+          - id: CKV_AWS_108
+            comment: Local deploy role requires broad data-plane access for stack provisioning
+          - id: CKV_AWS_109
+            comment: Local deploy role must create and attach IAM resources during stack deploys
+          - id: CKV_AWS_110
+            comment: Scoped to IAM users granted sts:AssumeRole on this role only
+          - id: CKV_AWS_111
+            comment: Local deploy role requires write access to provision platform stacks
+    Properties:
+      ManagedPolicyName: !Sub '${SystemName}-${Environment}-local-deploy-policy'
+      Description: !Sub 'Local deploy permissions for MinRV ${Environment}'
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudFormationDeploy
+            Effect: Allow
+            Action:
+              - cloudformation:*
+            Resource: '*'
+          - Sid: PlatformServices
+            Effect: Allow
+            Action:
+              - s3:*
+              - iam:*
+              - kms:*
+              - ec2:*
+              - rds:*
+              - cognito-idp:*
+              - lambda:*
+              - ecs:*
+              - ecr:*
+              - acm:*
+              - route53:*
+              - logs:*
+              - sns:*
+              - sqs:*
+              - secretsmanager:*
+              - backup:*
+              - backup-storage:*
+              - guardduty:*
+              - securityhub:*
+              - config:*
+              - access-analyzer:*
+              - elasticloadbalancing:*
+              - cloudfront:*
+              - application-autoscaling:*
+              - events:*
+              - cloudwatch:*
+            Resource: '*'
+
+Outputs:
+  LocalDeployRoleArn:
+    Value: !GetAtt LocalDeployRole.Arn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-LocalDeployRoleArn'
+  LocalDeployRoleName:
+    Value: !Ref LocalDeployRole

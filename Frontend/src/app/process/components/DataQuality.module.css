@@ -1,0 +1,832 @@
+/* src/app/components/DataQuality/DataQuality.module.css */
+
+.container {
+  background: linear-gradient(to bottom, #fff9f5, #ffffff);
+  min-height: 100vh;
+  padding: 32px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  will-change: auto;
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 28px 36px;
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(255, 145, 77, 0.25);
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: white;
+}
+
+.headerTitle h2 {
+  margin: 0;
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.headerIcon {
+  font-size: 36px;
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.backButton {
+  color: white !important;
+  border: 2px solid white !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  height: 44px !important;
+  padding: 0 24px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: transform, background, box-shadow;
+}
+
+.backButton:hover {
+  background: white !important;
+  color: #ff914d !important;
+  transform: translateX(-4px) !important;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Summary Cards */
+.summaryRow {
+  margin-bottom: 32px;
+}
+
+.summaryCard {
+  border-radius: 16px !important;
+  background: white !important;
+  box-shadow: 0 4px 20px rgba(255, 145, 77, 0.12) !important;
+  border: 1px solid rgba(255, 145, 77, 0.1) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.summaryCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff914d 0%, #ffb07c 100%);
+}
+
+.summaryCard:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 32px rgba(255, 145, 77, 0.2) !important;
+}
+
+.summaryCard :global(.ant-card-body) {
+  padding: 28px !important;
+}
+
+.summaryCard :global(.ant-statistic-title) {
+  color: #666 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-bottom: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summaryCard :global(.ant-statistic-content) {
+  font-size: 36px !important;
+  font-weight: 700 !important;
+}
+
+/* Breakdown Card */
+.breakdownCard {
+  border-radius: 16px !important;
+  background: white !important;
+  box-shadow: 0 4px 20px rgba(255, 145, 77, 0.12) !important;
+  border: 1px solid rgba(255, 145, 77, 0.1) !important;
+  margin-bottom: 32px !important;
+}
+
+.breakdownCard h3 {
+  margin: 0 0 24px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #ff914d;
+}
+
+.severityItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #fff9f5 0%, #ffffff 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 145, 77, 0.15);
+  transition: all 0.2s ease;
+}
+
+.severityItem:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 145, 77, 0.15);
+  border-color: rgba(255, 145, 77, 0.3);
+}
+
+.severityLabel {
+  font-weight: 600;
+  color: #495057;
+  font-size: 15px;
+}
+
+.severityValue {
+  margin-left: auto;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ff914d;
+}
+
+/* Table Card */
+.tableCard {
+  border-radius: 16px !important;
+  background: white !important;
+  box-shadow: 0 4px 20px rgba(255, 145, 77, 0.12) !important;
+  border: 1px solid rgba(255, 145, 77, 0.1) !important;
+  margin-bottom: 32px !important;
+  overflow: hidden;
+}
+
+.tableCard h3 {
+  margin: 0 0 24px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #ff914d;
+}
+
+.tableCard :global(.ant-card-body) {
+  padding: 28px !important;
+}
+
+.tableCard :global(.ant-table) {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 145, 77, 0.1);
+}
+
+.tableCard :global(.ant-table-thead > tr > th) {
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%) !important;
+  color: white !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border: none !important;
+  padding: 18px 16px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.tableCard :global(.ant-table-thead > tr > th::before) {
+  display: none !important;
+}
+
+.tableCard :global(.ant-table-tbody > tr) {
+  transition: all 0.2s ease;
+}
+
+.tableCard :global(.ant-table-tbody > tr:hover) {
+  background: linear-gradient(135deg, rgba(255, 145, 77, 0.05) 0%, rgba(255, 176, 124, 0.05) 100%) !important;
+  box-shadow: 0 2px 8px rgba(255, 145, 77, 0.1);
+}
+
+.tableCard :global(.ant-table-tbody > tr > td) {
+  padding: 16px !important;
+  border-bottom: 1px solid rgba(255, 145, 77, 0.08) !important;
+  font-size: 13px;
+}
+
+.tableCard :global(.ant-table-tbody > tr:nth-child(even)) {
+  background: rgba(255, 249, 245, 0.3);
+}
+
+/* Table Cell Styling */
+.parameterCell {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thresholdRange {
+  text-align: center;
+  font-weight: 600;
+  color: #495057;
+}
+
+/* Action Buttons - Modernized Glassy Style */
+.tableCard :global(.ant-space) {
+  gap: 8px !important;
+}
+
+.tableCard :global(.ant-btn-primary) {
+  background: linear-gradient(135deg, rgba(82, 196, 26, 0.95) 0%, rgba(115, 209, 61, 0.9) 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  padding: 0 16px !important;
+  height: 36px !important;
+  color: white !important;
+  box-shadow: 0 4px 16px rgba(82, 196, 26, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+}
+
+.tableCard :global(.ant-btn-primary:hover) {
+  background: linear-gradient(135deg, rgba(82, 196, 26, 1) 0%, rgba(115, 209, 61, 0.95) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(82, 196, 26, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+.tableCard :global(.ant-btn-default) {
+  background: linear-gradient(135deg, rgba(255, 145, 77, 0.95) 0%, rgba(255, 176, 124, 0.9) 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  padding: 0 16px !important;
+  height: 36px !important;
+  box-shadow: 0 4px 16px rgba(255, 145, 77, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+}
+
+.tableCard :global(.ant-btn-default:hover) {
+  background: linear-gradient(135deg, rgba(255, 176, 124, 1) 0%, rgba(255, 145, 77, 0.95) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(255, 145, 77, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+.tableCard :global(.ant-btn-dangerous) {
+  background: linear-gradient(135deg, rgba(255, 77, 79, 0.95) 0%, rgba(255, 120, 117, 0.9) 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  box-shadow: 0 4px 16px rgba(255, 77, 79, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+}
+
+.tableCard :global(.ant-btn-dangerous:hover) {
+  background: linear-gradient(135deg, rgba(255, 120, 117, 1) 0%, rgba(255, 77, 79, 0.95) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-2px) scale(1.05) !important;
+  box-shadow: 0 6px 20px rgba(255, 77, 79, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Status Tags */
+.tableCard :global(.ant-tag) {
+  border-radius: 6px !important;
+  padding: 4px 12px !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.5px;
+  border: none !important;
+}
+
+/* Severity Tags */
+.tableCard :global(.ant-tag-red) {
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%) !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(255, 77, 79, 0.3) !important;
+}
+
+.tableCard :global(.ant-tag-orange) {
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%) !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(255, 145, 77, 0.3) !important;
+}
+
+.tableCard :global(.ant-tag-green) {
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%) !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3) !important;
+}
+
+.tableCard :global(.ant-tag-blue) {
+  background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%) !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(24, 144, 255, 0.3) !important;
+}
+
+.tableCard :global(.ant-tag-purple) {
+  background: linear-gradient(135deg, #722ed1 0%, #9254de 100%) !important;
+  color: white !important;
+  box-shadow: 0 2px 6px rgba(114, 46, 209, 0.3) !important;
+}
+
+/* Progress Bar */
+.tableCard :global(.ant-progress-line) {
+  margin: 0 !important;
+}
+
+.tableCard :global(.ant-progress-bg) {
+  background: linear-gradient(90deg, #ff914d 0%, #52c41a 100%) !important;
+  border-radius: 4px !important;
+}
+
+/* Model Detection Badges */
+.tableCard :global(.ant-space-item .ant-tag) {
+  min-width: 36px;
+  text-align: center;
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(255, 145, 77, 0.12);
+  border: 1px solid rgba(255, 145, 77, 0.1);
+}
+
+.proceedButton {
+  background: linear-gradient(135deg, rgba(255, 145, 77, 0.95) 0%, rgba(255, 176, 124, 0.9) 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 14px !important;
+  height: 56px !important;
+  padding: 0 48px !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  box-shadow: 0 8px 24px rgba(255, 145, 77, 0.35),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+  position: relative;
+  overflow: hidden;
+}
+
+.proceedButton::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.proceedButton:hover::before {
+  left: 100%;
+}
+
+.proceedButton:hover {
+  background: linear-gradient(135deg, rgba(255, 176, 124, 1) 0%, rgba(255, 145, 77, 0.95) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 32px rgba(255, 145, 77, 0.45),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Empty State */
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: white;
+  border-radius: 16px;
+  padding: 60px 40px;
+  box-shadow: 0 4px 20px rgba(255, 145, 77, 0.12);
+  border: 2px dashed rgba(255, 145, 77, 0.3);
+}
+
+.emptyState :global(.ant-empty-image svg) {
+  fill: #ff914d;
+  opacity: 0.6;
+}
+
+.emptyState :global(.ant-empty-description) {
+  color: #666;
+  font-size: 16px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.emptyState p {
+  color: #999;
+  font-size: 14px;
+}
+
+/* Correction Modal */
+.correctionModal {
+  padding: 8px 0;
+}
+
+.correctionInfo {
+  background: linear-gradient(135deg, #fff9f5 0%, #ffffff 100%);
+  padding: 24px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 145, 77, 0.15);
+}
+
+.correctionInfo p {
+  margin: 0 0 14px 0;
+  font-size: 14px;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.correctionInfo p:last-child {
+  margin-bottom: 0;
+}
+
+.correctionInfo strong {
+  min-width: 140px;
+  color: #2c3e50;
+  font-weight: 700;
+}
+
+.correctionModal h4 {
+  margin: 20px 0 14px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.correctionModal :global(.ant-input-textarea) {
+  border-radius: 10px;
+  border: 2px solid rgba(255, 145, 77, 0.2);
+  transition: all 0.3s ease;
+}
+
+.correctionModal :global(.ant-input-textarea:focus),
+.correctionModal :global(.ant-input-textarea:hover) {
+  border-color: #ff914d;
+  box-shadow: 0 0 0 2px rgba(255, 145, 77, 0.1);
+}
+
+/* Modal Styling - Applied when modal is open */
+.correctionModal :global(.ant-modal-header) {
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%) !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding: 20px 24px !important;
+}
+
+.correctionModal :global(.ant-modal-title) {
+  color: white !important;
+  font-weight: 700 !important;
+  font-size: 18px !important;
+}
+
+.correctionModal :global(.ant-modal-close) {
+  color: white !important;
+}
+
+.correctionModal :global(.ant-modal-close:hover) {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.correctionModal :global(.ant-modal-content) {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.correctionModal :global(.ant-modal-footer) {
+  border-top: 1px solid rgba(255, 145, 77, 0.1) !important;
+  padding: 16px 24px !important;
+}
+
+.correctionModal :global(.ant-modal-footer .ant-btn-primary) {
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  height: 40px !important;
+  padding: 0 24px !important;
+}
+
+/* Pagination */
+.tableCard :global(.ant-pagination-item-active) {
+  border-color: #ff914d !important;
+  background: linear-gradient(135deg, #ff914d 0%, #ffb07c 100%) !important;
+}
+
+.tableCard :global(.ant-pagination-item-active a) {
+  color: white !important;
+  font-weight: 600 !important;
+}
+
+.tableCard :global(.ant-pagination-item:hover) {
+  border-color: #ff914d !important;
+}
+
+.tableCard :global(.ant-pagination-item:hover a) {
+  color: #ff914d !important;
+}
+
+/* Tooltips */
+.tableCard :global(.ant-tooltip-inner) {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .headerTitle {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .headerTitle h2 {
+    font-size: 22px;
+  }
+
+  .headerIcon {
+    font-size: 32px;
+  }
+
+  .backButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .summaryCard :global(.ant-statistic-content) {
+    font-size: 28px !important;
+  }
+
+  .breakdownCard,
+  .tableCard {
+    border-radius: 12px !important;
+  }
+
+  .tableCard {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .tableCard :global(.ant-table-wrapper) {
+    overflow-x: auto;
+  }
+
+  .tableCard :global(.ant-btn) {
+    font-size: 11px !important;
+    padding: 0 12px !important;
+    height: 32px !important;
+  }
+  
+  .tableCard :global(.ant-btn-dangerous) {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .proceedButton {
+    width: 100%;
+    height: 50px !important;
+    font-size: 15px !important;
+  }
+  
+  .severityItem {
+    padding: 16px;
+  }
+  
+  .severityValue {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 576px) {
+  .container {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 20px;
+    border-radius: 12px;
+  }
+  
+  .headerTitle h2 {
+    font-size: 20px;
+  }
+
+  .summaryCard {
+    margin-bottom: 16px;
+  }
+
+  .summaryCard :global(.ant-card-body) {
+    padding: 20px !important;
+  }
+
+  .summaryCard :global(.ant-statistic-content) {
+    font-size: 24px !important;
+  }
+
+  .breakdownCard h3,
+  .tableCard h3 {
+    font-size: 16px;
+  }
+
+  .severityItem {
+    flex-direction: column;
+    text-align: center;
+    padding: 14px;
+  }
+
+  .severityValue {
+    margin-left: 0;
+    margin-top: 8px;
+    font-size: 22px;
+  }
+
+  .tableCard :global(.ant-table-thead > tr > th) {
+    font-size: 10px !important;
+    padding: 14px 12px !important;
+  }
+
+  .tableCard :global(.ant-table-tbody > tr > td) {
+    padding: 12px !important;
+    font-size: 12px;
+  }
+
+  .proceedButton {
+    height: 48px !important;
+    padding: 0 32px !important;
+    font-size: 14px !important;
+  }
+}
+
+/* Modern Glassy Buttons */
+.actionButton {
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  color: white !important;
+  padding: 0 16px !important;
+  box-shadow: 
+    0 6px 24px rgba(16, 185, 129, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transform: translateY(0) !important;
+}
+
+.actionButton:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 1) 0%, rgba(5, 150, 105, 0.9) 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 
+    0 8px 28px rgba(16, 185, 129, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.actionButton:active {
+  transform: translateY(0) !important;
+  box-shadow: 
+    0 3px 12px rgba(16, 185, 129, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.actionButton::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.actionButton:hover::before {
+  left: 100%;
+}
+
+/* Animation - Optimized to prevent flickering */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateZ(0);
+  }
+}
+
+.summaryCard,
+.breakdownCard,
+.tableCard {
+  animation: fadeIn 0.5s ease-out;
+  animation-fill-mode: both;
+  will-change: auto;
+}
+
+.tableCard :global(.ant-table-tbody > tr) {
+  animation: slideIn 0.3s ease-out;
+  animation-fill-mode: both;
+  will-change: auto;
+}
+
+/* Loading Skeleton Enhancement */
+.tableCard :global(.ant-skeleton) {
+  padding: 24px;
+}
+
+.tableCard :global(.ant-skeleton-content .ant-skeleton-title) {
+  background: linear-gradient(90deg, rgba(255, 145, 77, 0.1) 0%, rgba(255, 145, 77, 0.05) 100%);
+}
+
+.tableCard :global(.ant-skeleton-content .ant-skeleton-paragraph > li) {
+  background: linear-gradient(90deg, rgba(255, 145, 77, 0.08) 0%, rgba(255, 145, 77, 0.03) 100%);
+}

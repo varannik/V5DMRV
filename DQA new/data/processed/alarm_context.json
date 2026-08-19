@@ -1,0 +1,110 @@
+{
+  "CO2_FLOW_RATE": {
+    "High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "High-High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    },
+    "Low-Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    }
+  },
+  "WATER_FLOW_RATE": {
+    "High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "High-High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    },
+    "Low-Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    }
+  },
+  "LIQUID_TRACER_FLOW_RATE": {
+    "High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "High-High": {
+      "Cause": "During startup or acceleration, if a VFD-driven pump runs at a higher frequency than expected, the flow rate can spike and may trigger a High or High-High alarm.",
+      "Actions": "1. Check the VFD operation immediately. 2. Use the values for the VFD within threshold ; avoid quick changes in Setpoints. 3. Keep system in Auto mode; avoid manual override 4. Take warning alarms seriously, report immediately 5. Report any mismatch between reading and actual condition 6. Listen for surges or noise; avoid sudden valve movements"
+    },
+    "Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    },
+    "Low-Low": {
+      "Cause": "If a VFD-driven pump is running at its set speed but still not delivering the required flow, it can lead to Low or Low-Low flow alarms, indicating a possible issue with pump performance or system resistance.",
+      "Actions": "1. Confirm pump is performing as expected 2. Ensure water reaches the pumps 3. Check if there is anything on the pipeline that is restricting the flow 4. Check for downstream blockage 5. Check for air block - if present - Remove air that can block pump. If any venting valve is available in the line, open it to release the air."
+    }
+  },
+  "HASA-4_ANNULUS_PRESSURE": {
+    "High": {
+      "Cause": "The annulus pressure is primarily influenced by the quality of cementing and the integrity of the injection pipeline coverage. A High Pressure Alarm typically indicates a potential issue within the annulus section, such as inadequate cement bond, fluid migration, or pressure buildup due to isolation failure.",
+      "Actions": "1. Ensure cement job is verified with logging tools. 2. Watch SCADA screen and report rising pressure. 4. Look for leaks or crossflow sounds. 5. Do walkarounds, check for leaks or corrosion. 6. Avoid sudden changes. Follow set injection limits for the CO2 and water flow rates"
+    },
+    "High-High": {
+      "Cause": "The annulus pressure is primarily influenced by the quality of cementing and the integrity of the injection pipeline coverage. A High-High Pressure Alarm typically indicates a potential issue within the annulus section, such as inadequate cement bond, fluid migration, or pressure buildup due to isolation failure.",
+      "Actions": "1. Ensure cement job is verified with logging tools. 2. Watch SCADA screen and report rising pressure. 4. Look for leaks or crossflow sounds. 5. Do walkarounds, check for leaks or corrosion. 6. Avoid sudden changes. Follow set injection limits for the CO2 and water flow rates"
+    },
+    "Low": {
+      "Cause": "Negative pressure conditions are not expected in this line, as the annulus is a closed system and should maintain a positive pressure under normal operating conditions.",
+      "Actions": "1. Transmitter is having an issue"
+    },
+    "Low-Low": {
+      "Cause": "Negative pressure conditions are not expected in this line, as the annulus is a closed system and should maintain a positive pressure under normal operating conditions.",
+      "Actions": "1. Transmitter is having an issue"
+    }
+  },
+  "HASA-4_TUBING_PRESSURE": {
+    "High": {
+      "Cause": "The tubing pressure is representative of the injection wellhead pressure and reflects the conditions within the injection string. A High Pressure Alarm may occur when the wellbore is fully saturated or if there is a restriction/blockage within the injection line, resulting in increased backpressure.",
+      "Actions": "1. Check for Injection Line Blockage - Check for scale, wax. Request flushing if needed. 2. Monitor injection pressure vs. volume. 3. Trend tubing pressure daily on SCADA. Watch pressure nearing design limit. 4. Faulty Valves - Inspect surface valves. Report if jammed or not regulating flow properly. 5. Sudden Pump Speed Change. Avoid manual speed increase unless instructed. 6. Report abnormal or fluctuating readings. Request calibration. 7. Report sustained high pressure. 8. Raise concern if alarms keep triggering without real issue. Ask for Expert's review."
+    },
+    "High-High": {
+      "Cause": "The tubing pressure is representative of the injection wellhead pressure and reflects the conditions within the injection string. A High-High Pressure Alarm may occur when the wellbore is fully saturated or if there is a restriction/blockage within the injection line, resulting in increased backpressure.",
+      "Actions": "1. Check for Injection Line Blockage - Check for scale, wax. Request flushing if needed. 2. Monitor injection pressure vs. volume. 3. Trend tubing pressure daily on SCADA. Watch pressure nearing design limit. 4. Faulty Valves - Inspect surface valves. Report if jammed or not regulating flow properly. 5. Sudden Pump Speed Change. Avoid manual speed increase unless instructed. 6. Report abnormal or fluctuating readings. Request calibration. 7. Report sustained high pressure. 8. Raise concern if alarms keep triggering without real issue. Ask for Expert's review."
+    },
+    "Low": {
+      "Cause": "Negative pressure scenarios are not anticipated in this line, as the injection system operates under positive pressure during normal conditions.",
+      "Actions": "1. Transmitter is having an issue"
+    },
+    "Low-Low": {
+      "Cause": "Negative pressure scenarios are not anticipated in this line, as the injection system operates under positive pressure during normal conditions.",
+      "Actions": "1. Transmitter is having an issue"
+    }
+  },
+  "WATER_TO_CO2_RATIO": {
+    "High": {
+      "Cause": "These alarms typically occur due to mismatches in water or CO\u2082 injection flow rates relative to the expected setpoints. These alarms indicate that the ratio between injected water and CO\u2082 is outside acceptable limits, due to: 1.Insufficient CO\u2082 flow 2. Excessive or reduced water flow 3. Incorrect flow setpoints 4. Measurement inaccuracies",
+      "Actions": "1. Make sure meters show steady, accurate readings 2. Confirm flow targets match approved values 3. Pumps and valves should respond smoothly 4. Listen for unusual noise; check pressures 5. Investigate minor alarms promptly 6. Check for leaks, blockages, and clean filters 7. Look for gradual changes or patterns 8. Ramp up/down flows gradually and together"
+    },
+    "High-High": {
+      "Cause": "These alarms typically occur due to mismatches in water or CO\u2082 injection flow rates relative to the expected setpoints. These alarms indicate that the ratio between injected water and CO\u2082 is outside acceptable limits, due to: 1.Insufficient CO\u2082 flow 2. Excessive or reduced water flow 3. Incorrect flow setpoints 4. Measurement inaccuracies",
+      "Actions": "1. Make sure meters show steady, accurate readings 2. Confirm flow targets match approved values 3. Pumps and valves should respond smoothly 4. Listen for unusual noise; check pressures 5. Investigate minor alarms promptly 6. Check for leaks, blockages, and clean filters 7. Look for gradual changes or patterns 8. Ramp up/down flows gradually and together"
+    },
+    "Low": {
+      "Cause": "These alarms typically occur due to mismatches in water or CO\u2082 injection flow rates relative to the expected setpoints. These alarms indicate that the ratio between injected water and CO\u2082 is outside acceptable limits, due to: 1.Insufficient CO\u2082 flow 2. Excessive or reduced water flow 3. Incorrect flow setpoints 4. Measurement inaccuracies",
+      "Actions": "1. Make sure meters show steady, accurate readings 2. Confirm flow targets match approved values 3. Pumps and valves should respond smoothly 4. Listen for unusual noise; check pressures 5. Investigate minor alarms promptly 6. Check for leaks, blockages, and clean filters 7. Look for gradual changes or patterns 8. Ramp up/down flows gradually and together"
+    },
+    "Low-Low": {
+      "Cause": "These alarms typically occur due to mismatches in water or CO\u2082 injection flow rates relative to the expected setpoints. These alarms indicate that the ratio between injected water and CO\u2082 is outside acceptable limits, due to: 1.Insufficient CO\u2082 flow 2. Excessive or reduced water flow 3. Incorrect flow setpoints 4. Measurement inaccuracies",
+      "Actions": "1. Make sure meters show steady, accurate readings 2. Confirm flow targets match approved values 3. Pumps and valves should respond smoothly 4. Listen for unusual noise; check pressures 5. Investigate minor alarms promptly 6. Check for leaks, blockages, and clean filters 7. Look for gradual changes or patterns 8. Ramp up/down flows gradually and together"
+    }
+  }
+}

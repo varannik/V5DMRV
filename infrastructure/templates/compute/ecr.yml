@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ECR repositories for MinRV backend and frontend container images.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  EnableLifecyclePolicy:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Requires ecr:PutLifecyclePolicy. Set false when deploying with a least-privilege IAM user.
+
+Conditions:
+  WithLifecyclePolicy: !Equals [!Ref EnableLifecyclePolicy, 'true']
+
+Resources:
+  BackendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub '${SystemName}-${Environment}-backend'
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      EncryptionConfiguration:
+        EncryptionType: KMS
+        KmsKey: !ImportValue
+          Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+      LifecyclePolicy: !If
+        - WithLifecyclePolicy
+        - LifecyclePolicyText: |
+            {
+              "rules": [
+                {
+                  "rulePriority": 1,
+                  "description": "Keep last 10 images",
+                  "selection": {
+                    "tagStatus": "any",
+                    "countType": "imageCountMoreThan",
+                    "countNumber": 10
+                  },
+                  "action": { "type": "expire" }
+                }
+              ]
+            }
+        - !Ref AWS::NoValue
+
+  FrontendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub '${SystemName}-${Environment}-frontend'
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      EncryptionConfiguration:
+        EncryptionType: KMS
+        KmsKey: !ImportValue
+          Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+      LifecyclePolicy: !If
+        - WithLifecyclePolicy
+        - LifecyclePolicyText: |
+            {
+              "rules": [
+                {
+                  "rulePriority": 1,
+                  "description": "Keep last 10 images",
+                  "selection": {
+                    "tagStatus": "any",
+                    "countType": "imageCountMoreThan",
+                    "countNumber": 10
+                  },
+                  "action": { "type": "expire" }
+                }
+              ]
+            }
+        - !Ref AWS::NoValue
+
+Outputs:
+  BackendRepoUri:
+    Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${BackendRepo}'
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-BackendRepoUri'
+  FrontendRepoUri:
+    Value: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${FrontendRepo}'
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-FrontendRepoUri'

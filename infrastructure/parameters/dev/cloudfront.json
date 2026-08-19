@@ -1,0 +1,6 @@
+[
+  { "ParameterKey": "Environment", "ParameterValue": "dev" },
+  { "ParameterKey": "SystemName", "ParameterValue": "minrv" },
+  { "ParameterKey": "CustomDomainName", "ParameterValue": "" },
+  { "ParameterKey": "AcmCertificateArn", "ParameterValue": "" }
+]

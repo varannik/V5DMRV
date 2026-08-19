@@ -1,0 +1,148 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Greenfield Cognito user pool (v2) with Pre Token Generation trigger for tenant_id and roles claims.
+
+# DEPLOY ORDER NOTE: Changing the pool Schema replaces the user pool (new
+# UserPoolId/ClientId). Because minrv-<env>-compute imports those exports,
+# delete the compute stack first, then deploy identity, then recreate compute.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${SystemName}-${Environment}-v2-users'
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      MfaConfiguration: 'OFF'
+      LambdaConfig:
+        PreTokenGenerationConfig:
+          LambdaArn: !ImportValue
+            Fn::Sub: '${SystemName}-${Environment}-PreTokenFunctionArn'
+          LambdaVersion: V2_0
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 1
+      Schema:
+        # Server-controlled claims (set via admin APIs / pre-token Lambda).
+        # Do NOT add these to the app client's WriteAttributes.
+        - Name: tenant_id
+          AttributeDataType: String
+          Mutable: true
+        - Name: roles
+          AttributeDataType: String
+          Mutable: true
+        # User-supplied profile attributes captured at self-service sign-up.
+        - Name: CompanyName
+          AttributeDataType: String
+          Mutable: true
+        - Name: Industry
+          AttributeDataType: String
+          Mutable: true
+        - Name: FullName
+          AttributeDataType: String
+          Mutable: true
+        - Name: Role
+          AttributeDataType: String
+          Mutable: true
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: !Sub '${SystemName}-${Environment}-web'
+      GenerateSecret: false
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      # Self-service sign-up writes these. tenant_id/roles are intentionally
+      # excluded so users cannot self-assign tenancy or roles.
+      WriteAttributes:
+        - email
+        - name
+        - phone_number
+        - 'custom:CompanyName'
+        - 'custom:Industry'
+        - 'custom:FullName'
+        - 'custom:Role'
+      ReadAttributes:
+        - email
+        - email_verified
+        - name
+        - phone_number
+        - 'custom:CompanyName'
+        - 'custom:Industry'
+        - 'custom:FullName'
+        - 'custom:Role'
+        - 'custom:tenant_id'
+        - 'custom:roles'
+
+  GroupSuperAdmin:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: SuperAdmin
+      UserPoolId: !Ref UserPool
+  GroupTenantAdmin:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: TenantAdmin
+      UserPoolId: !Ref UserPool
+  GroupProjectManager:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: ProjectManager
+      UserPoolId: !Ref UserPool
+  GroupAnalyst:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Analyst
+      UserPoolId: !Ref UserPool
+  GroupViewer:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Viewer
+      UserPoolId: !Ref UserPool
+
+  PreTokenInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-PreTokenFunctionArn'
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+Outputs:
+  UserPoolId:
+    Value: !Ref UserPool
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-UserPoolId'
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-UserPoolClientId'
+  UserPoolArn:
+    Value: !GetAtt UserPool.Arn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-UserPoolArn'

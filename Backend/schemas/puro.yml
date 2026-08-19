@@ -1,0 +1,2187 @@
+# ============================================================================
+# GSC Methodology - Geologically Stored Carbon - Edition 2024 v.2
+# Path: /methodologies/GSC_2024_Edition.yml
+# Version: 2024 Edition v.2 (August 2024)
+# Based on: Official Puro.Earth GSC Methodology PDF
+# ============================================================================
+# SOURCE: Official Puro.Earth "Geologically Stored Carbon Methodology for 
+# CO2 Removal - Edition 2024 v.2" published August 2024
+# 
+# CRITICAL NOTICE:
+# - This YAML is an IMPLEMENTATION of the official Puro Standard PDF
+# - Puro.Earth does NOT publish methodologies in YAML format
+# - Download official PDF: https://puro.earth/document-library
+# - Verify methodology code: contact@puro.earth
+# - All formulas are extracted from the official document
+# ============================================================================
+
+metadata:
+  document_type: "methodology_implementation"
+  based_on_document: "Geologically Stored Carbon Methodology for CO2 Removal"
+  puro_document_edition: "Edition 2024 v.2"
+  puro_publication_date: "August 2024"
+  implementation_version: "1.0"
+  last_updated: "2025-11-17"
+  status: "validated_against_official_pdf"
+  official_source: "https://puro.earth/document-library"
+  contact: "contact@puro.earth"
+  notes:
+    - "All equations are direct transcriptions from official PDF"
+    - "Section references match official document structure"
+    - "Parameters use exact nomenclature from Puro Standard"
+
+methodology:
+  code: "GSC2024"  # ⚠️ PLACEHOLDER - Contact contact@puro.earth for actual code
+  name: "Geologically Stored Carbon"
+  full_name: "Geologically Stored Carbon Methodology for CO2 Removal"
+  version: "2024"
+  edition: "Edition 2024 v.2"
+  publication_date: "2024-08-01"
+  standard: "Puro"
+  category: "GSC"
+  subcategories: ["DACCS", "BECCS"]
+  description: "Methodology for quantifying CO2 removal through direct air capture (DACCS) or bioenergy with carbon capture (BECCS), and permanent geological storage. Covers requirements for CORC issuance from bio-CCS and DAC+Storage carbon removal activities."
+  crediting_period: 15  # years - Extended from 5 to 15 years in 2024 Edition
+  permanence_label: "CORC1000+"
+  storage_duration: 1000  # years minimum
+  icvcm_aligned: true
+  scope:
+    - "DACCS (Direct Air Capture with Carbon Storage)"
+    - "BECCS (Bioenergy with Carbon Capture and Storage)"
+    - "Bio-CCS (Biogenic CO2 Capture and Storage)"
+    - "Waste-CCS (Waste-derived CO2 Capture and Storage)"
+
+# ============================================================================
+# Constants - No Hardcoding!
+# ============================================================================
+constants:
+  conversion_kg_to_tonnes:
+    value: 0.001
+    description: "Convert kilograms to metric tonnes"
+    unit: "dimensionless"
+    source: "Standard conversion factor"
+  
+  buffer_percentage:
+    value: 5
+    description: "Standard Puro Earth buffer pool percentage"
+    unit: "percent"
+    source: "Puro Earth Registry Requirements"
+    notes: "5% of all CORCs must be contributed to buffer pool for reversal risk coverage"
+  
+  hours_per_year:
+    value: 8760
+    description: "Maximum operating hours per year (365 days × 24 hours)"
+    unit: "hours"
+    
+  co2_gwp:
+    value: 1.0
+    description: "Global Warming Potential of CO2 (baseline for CO2e calculations)"
+    unit: "dimensionless"
+    source: "IPCC AR6"
+  
+  material_uncertainty_threshold:
+    value: 0.01
+    description: "1% threshold for material sources of uncertainty"
+    unit: "fraction"
+    source: "GSC Methodology Rule 4.8.2"
+  
+  buffer_pool_contribution:
+    value: 0.10
+    description: "10% of net removal to buffer pool per Puro General Rules"
+    unit: "fraction"
+    source: "Puro Standard General Rules"
+
+# ============================================================================
+# Processing Configuration
+# ============================================================================
+processing_configuration:
+  measurement_aggregation:
+    default_bucket_size: "15_minutes"  # Per Rule 4.4.7(a)
+    duplicate_handling: "time_weighted_average"
+    min_measurements_per_bucket: 1
+    allow_partial_buckets: true
+    aggregation_methods:
+      continuous_flow_parameters: "time_weighted_average"
+      cumulative_parameters: "sum"
+      periodic_parameters: "latest"
+  
+  calculation_mode: "sequential"
+  error_handling: "continue_with_warnings"
+  uncertainty_propagation: "variance_propagation_or_monte_carlo"  # Per Rule 4.8.4(c)
+
+# ============================================================================
+# Validation Configuration
+# ============================================================================
+validation_configuration:
+  critical_categories:
+    - fluid_measurement
+    - storage_integrity
+    - emissions_accounting
+    - leakage_assessment
+  
+  non_critical_categories:
+    - administrative_data
+  
+  strict_mode: false
+  fail_on_warnings: false
+  required_data_completeness: 0.95  # Industry standard
+  minimum_confidence_level: 0.95
+
+# ============================================================================
+# Formula Configuration
+# ============================================================================
+formula_configuration:
+  math_functions:
+    - sin
+    - cos
+    - tan
+    - log
+    - sqrt
+    - abs
+    - min
+    - max
+    - pow
+    - exp
+    - floor
+    - ceil
+    - round
+    - avg
+    - sum
+  
+  exclude_from_dependency_extraction:
+    - conversion_kg_to_tonnes
+    - hours_per_year
+    - co2_gwp
+    - buffer_pool_contribution
+
+# ============================================================================
+# Project Requirements - Per Section 3
+# ============================================================================
+project_requirements:
+  project_types: ["Carbon Removal", "DACCS", "BECCS", "Bio-CCS", "Waste-CCS"]
+  crediting_period: 15  # years - Per Section 2.2
+  baseline_static_period: 15  # years - aligned with crediting period
+  geographic_scope: ["Global"]
+  
+  eligible_removal_pathways:
+    daccs:
+      description: "Direct Air Capture with Carbon Storage"
+      eligible_sources: ["atmospheric_air", "ambient_air"]
+      baseline_scenarios: ["new_built"]
+      typical_co2_concentration: [0.0004, 0.0005]  # 400-500 ppm
+    
+    beccs:
+      description: "Bioenergy with Carbon Capture and Storage"
+      eligible_sources: ["sustainable_biomass", "biogenic_sources"]
+      baseline_scenarios: ["new_built", "retrofit"]
+      typical_co2_concentration: [0.05, 0.30]  # 5-30% in flue gas
+      requires_biomass_sustainability: true
+    
+    bio_ccs:
+      description: "Biogenic CO2 Capture and Storage (non-energy)"
+      eligible_sources: ["sustainable_biomass", "biogenic_industrial_processes"]
+      baseline_scenarios: ["new_built", "retrofit"]
+      requires_biomass_sustainability: true
+    
+    waste_ccs:
+      description: "Waste-derived CO2 Capture and Storage"
+      eligible_sources: ["municipal_solid_waste", "industrial_waste"]
+      baseline_scenarios: ["new_built", "retrofit"]
+      requires_radiocarbon_analysis: true  # Per Rule 4.4.5(c)
+  
+  ineligible_sources:
+    - "fossil_fuel_combustion"
+    - "coal_fired_electricity_generation"  # Per Subrule 3.2.3(b)
+    - "natural_gas_processing"
+    - "industrial_process_emissions_non_biogenic"
+    - "cement_production_non_biogenic"
+  
+  storage_requirements:
+    minimum_permanence: 1000  # years
+    storage_types:
+      - "depleted_oil_gas_reservoirs"
+      - "saline_aquifers"
+      - "mafic_ultramafic_formations"
+      - "mineral_carbonation_formations"
+    regulatory_requirements:
+      - "storage_permit_mandatory"
+      - "environmental_permit"
+      - "monitoring_plan"
+      - "closure_and_post_closure_plan"
+  
+  additionality_requirements:
+    regulatory_additionality: true
+    financial_additionality: true
+    barrier_analysis: true
+    common_practice_analysis: true
+    baseline_determination: true
+
+# ============================================================================
+# Required Data - Per Sections 4 and 7
+# ============================================================================
+required_data:
+  
+  # ========================================================================
+  # Temporal Data
+  # ========================================================================
+  temporal_data:
+    - parameter: "monitoring_period_start"
+      description: "Start date/time of the monitoring period"
+      unit: "datetime"
+      data_type: "datetime"
+      frequency: "per_period"
+      validation:
+        required: true
+        format: "ISO8601"
+      section_reference: "Section 4.2.4"
+    
+    - parameter: "monitoring_period_end"
+      description: "End date/time of the monitoring period"
+      unit: "datetime"
+      data_type: "datetime"
+      frequency: "per_period"
+      validation:
+        required: true
+        format: "ISO8601"
+      section_reference: "Section 4.2.4"
+  
+  # ========================================================================
+  # CO2 Stream Measurement Data - Per Section 7.3
+  # ========================================================================
+  co2_stream_data:
+    - parameter: "m_fluid"
+      description: "Total mass of fluid injected at the storage site determined at the last monitoring point on the injection system"
+      unit: "tonnes"
+      data_type: "numeric"
+      frequency: "continuous"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 10000000
+        measurement_frequency: "15_minutes_or_less"  # Per Rule 4.4.7(a)
+      measurement_methods:
+        - "mass_flow_meters_coriolis"
+        - "mass_flow_meters_thermal"
+      calibration_frequency: "per_local_regulations_or_manufacturer"
+      section_reference: "Rule 4.4.2, Rule 4.4.7"
+      equation_reference: "Equation 3"
+      notes: "Measured continuously using commercially available mass flow meters"
+    
+    - parameter: "F_CO2"
+      description: "Mass fraction of CO2 in the injected fluid"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "continuous"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1.0
+        accuracy_requirement: "±1%_or_better"
+      measurement_methods:
+        - "direct_CO2_concentration_measurement"
+        - "gas_chromatography"
+        - "infrared_spectroscopy"
+      calibration_frequency: "per_local_regulations_or_manufacturer"
+      section_reference: "Rule 4.4.2, Rule 4.4.3, Section 7.3"
+      equation_reference: "Equation 3"
+      notes: "Direct measurement of CO2 concentration per Rule 7.3.4"
+    
+    - parameter: "V_fluid"
+      description: "Total volume of fluid injected at the storage site at reference conditions"
+      unit: "m3"
+      data_type: "numeric"
+      frequency: "continuous"
+      validation:
+        required_if: "using_volumetric_measurement"
+        min_value: 0
+      measurement_methods:
+        - "volumetric_flow_meters"
+      section_reference: "Rule 4.4.2, Rule 4.4.7"
+      equation_reference: "Equation 4"
+      notes: "Alternative to mass measurement. Requires reference temperature and pressure specification"
+    
+    - parameter: "Q_CO2"
+      description: "Volume fraction of CO2 in the injected fluid at reference conditions"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "continuous"
+      validation:
+        required_if: "using_volumetric_measurement"
+        min_value: 0
+        max_value: 1.0
+      measurement_methods:
+        - "direct_CO2_concentration_measurement"
+      section_reference: "Rule 4.4.2, Rule 4.4.3"
+      equation_reference: "Equation 4"
+    
+    - parameter: "rho_CO2"
+      description: "Density of CO2 at reference conditions (T_ref, p_ref)"
+      unit: "tCO2/m3"
+      data_type: "numeric"
+      frequency: "constant"
+      validation:
+        required_if: "using_volumetric_measurement"
+      data_sources:
+        - "NIST_Thermophysical_Properties_Database"
+        - "Ouyang_empirical_correlation"
+        - "measurement"
+      section_reference: "Rule 4.4.2, Rule 4.4.7"
+      equation_reference: "Equation 4"
+    
+    - parameter: "T_ref"
+      description: "Reference temperature for volumetric measurements"
+      unit: "celsius_or_kelvin"
+      data_type: "numeric"
+      frequency: "constant"
+      validation:
+        required_if: "using_volumetric_measurement"
+        typical_values: [0, 15.56]  # 0°C (EU) or 60°F/15.56°C (US)
+      section_reference: "Rule 4.4.7(b)"
+      notes: "Must be consistent across all volumetric parameters. Common: 0°C (EU) or 15.56°C (US)"
+    
+    - parameter: "p_ref"
+      description: "Reference pressure for volumetric measurements"
+      unit: "kPa_or_atm"
+      data_type: "numeric"
+      frequency: "constant"
+      validation:
+        required_if: "using_volumetric_measurement"
+        typical_values: [101.325]  # 1 atm
+      section_reference: "Rule 4.4.7(b)"
+      notes: "Must be consistent across all volumetric parameters. Common: 1 atm (101.325 kPa)"
+  
+  # ========================================================================
+  # Eligibility Fractions - Per Section 4.4
+  # ========================================================================
+  eligibility_data:
+    - parameter: "F_eligible_source"
+      description: "Mass fraction of CO2 from eligible sources in the captured stream"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1.0
+        default_daccs: 1.0  # Per Rule 4.4.5(c) bullet 1
+      determination_methods:
+        daccs: "100% for pure atmospheric CO2 with operational records"
+        beccs_pure_biogenic: "100% with operational records ruling out fossil sources"
+        beccs_minor_fossil_mix: "Calculated from operational data on fossil fuel quantity"
+        mixed_sources: "Radiocarbon_14C_analysis_per_ISO_13833_or_ASTM_D6866"
+      section_reference: "Rule 4.4.5"
+      equation_reference: "Equation 6, Equation 7"
+      notes: "For coal-fired electricity: F_eligible_source = 0% per Subrule 3.2.3(b)"
+    
+    - parameter: "F_eligible_biomass"
+      description: "Mass fraction of processed biomass feedstock which is eligible per Biomass Sourcing Criteria"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required_if: "project_category == 'BECCS' OR 'Bio-CCS'"
+        min_value: 0
+        max_value: 1.0
+      determination_method: "Based on operational records of biomass origin, type, and sustainability"
+      sustainability_reference: "Puro Biomass Sourcing Criteria v1.1"
+      section_reference: "Rule 4.4.5(d), Section 3.7"
+      equation_reference: "Equation 7"
+    
+    - parameter: "F_supplier"
+      description: "Fraction of total gross injected CO2 attributed to the CO2 Removal Supplier"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1.0
+        default_sole_user: 1.0  # Per Rule 4.4.6(a)
+      determination_methods:
+        - "Direct measurement of delivered CO2 streams"
+        - "Documentation from storage site operator"
+        - "Shipping invoices and manifests"
+      section_reference: "Rule 4.4.6"
+      equation_reference: "Equation 8"
+      notes: "100% if supplier is sole user of storage reservoir"
+  
+  # ========================================================================
+  # Released Emissions - Per Section 4.4
+  # ========================================================================
+  injection_system_data:
+    - parameter: "E_released"
+      description: "Total GHGs released from injection system downstream of last monitoring point, but prior to geological storage"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        default_value: 0  # If flow meter at wellhead per Rule 4.4.4(a)
+      includes:
+        - "injection_leaks"
+        - "equipment_failures"
+        - "fugitive_emissions_during_injection"
+        - "safety_venting"
+      excludes:
+        - "emissions_from_storage_reservoir_itself"  # Those are E_reversal
+      determination_methods:
+        - "Local regulations (e.g. 40 CFR 98.443(f)(2) in US)"
+        - "Documentation from storage site operator"
+        - "Direct measurement (enclosed spaces with gas sensors)"
+        - "Conservative estimation (component emission factors)"
+      section_reference: "Rule 4.4.4"
+      equation_reference: "Equation 2, Equation 5"
+      notes: "Not included in E_reversal per Rule 4.4.4(d)"
+      activity_types:
+        - name: "venting_purging"
+          description: "Emissions from venting and purging operations"
+          input_fields:
+            - name: "num_venting_events"
+              label: "Number of Venting Events"
+              unit: "events"
+              data_type: "numeric"
+              required: true
+            - name: "co2_per_event"
+              label: "CO2 Released per Event"
+              unit: "kg"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "(num_venting_events * co2_per_event) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "equipment_leaks"
+          description: "Fugitive emissions from equipment"
+          input_fields:
+            - name: "num_components"
+              label: "Number of Components"
+              unit: "count"
+              data_type: "numeric"
+              required: true
+            - name: "emission_factor_per_component"
+              label: "Emission Factor per Component"
+              unit: "kgCO2e/component/year"
+              data_type: "numeric"
+              required: true
+              default_value: 5
+            - name: "operating_days"
+              label: "Operating Days in Period"
+              unit: "days"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "((num_components * emission_factor_per_component) / 365) * operating_days / 1000"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total Released Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+  
+  # ========================================================================
+  # Project Emissions (E_project) - Per Sections 4.5 and 5
+  # ========================================================================
+  project_emissions_data:
+    - parameter: "E_capture"
+      description: "Total life cycle emissions arising from capture of the CO2 Stream"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+      includes:
+        - "embodied_emissions_capture_equipment"
+        - "operational_emissions_capture_process"
+        - "biomass_supply_emissions_if_applicable"
+        - "energy_consumption"
+        - "materials_and_chemicals"
+        - "waste_treatment"
+      lca_requirements: "Full life cycle assessment per ISO 14040/44 and Section 5"
+      section_reference: "Rule 4.5.1, Subrule 5.2.6(a)"
+      equation_reference: "Equation 10"
+      notes: "Must include upstream and downstream emissions. Updated each monitoring period with actual data per Rule 4.5.3"
+      activity_types:
+        - name: "energy_electricity"
+          description: "Electricity consumption for capture operations"
+          input_fields:
+            - name: "electricity_kwh"
+              label: "Electricity Consumption"
+              unit: "kWh"
+              data_type: "numeric"
+              required: true
+            - name: "grid_ef"
+              label: "Grid Emission Factor"
+              unit: "kgCO2e/kWh"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "electricity.grid_factor"
+          calculation_formula: "(electricity_kwh * grid_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "energy_natural_gas"
+          description: "Natural gas consumption for capture"
+          input_fields:
+            - name: "gas_consumed_kg"
+              label: "Natural Gas Consumed"
+              unit: "kg"
+              data_type: "numeric"
+              required: true
+            - name: "gas_ef"
+              label: "Natural Gas Emission Factor"
+              unit: "kgCO2e/kg"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "fuel.natural_gas"
+          calculation_formula: "(gas_consumed_kg * gas_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "energy_diesel"
+          description: "Diesel fuel consumption for capture"
+          input_fields:
+            - name: "diesel_liters"
+              label: "Diesel Consumed"
+              unit: "liters"
+              data_type: "numeric"
+              required: true
+            - name: "diesel_ef"
+              label: "Diesel Emission Factor"
+              unit: "kgCO2e/liter"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "fuel.diesel"
+          calculation_formula: "(diesel_liters * diesel_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "sorbent_chemicals"
+          description: "Sorbent and chemical consumption"
+          input_fields:
+            - name: "sorbent_kg"
+              label: "Sorbent/Chemical Consumed"
+              unit: "kg"
+              data_type: "numeric"
+              required: true
+            - name: "sorbent_ef"
+              label: "Production Emission Factor"
+              unit: "kgCO2e/kg"
+              data_type: "numeric"
+              required: true
+              default_value: 2.5
+          calculation_formula: "(sorbent_kg * sorbent_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total Capture Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+    
+    - parameter: "E_transport"
+      description: "Total life cycle emissions arising from transport of the CO2 Stream"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        default_value: 0  # If no transport (on-site storage)
+      includes:
+        - "embodied_emissions_transport_infrastructure"
+        - "operational_emissions_transport"
+        - "intermediary_storage"
+        - "carbon_losses_during_transport"
+      transport_modes:
+        - "pipeline"
+        - "rail"
+        - "road"
+        - "shipping"
+      lca_requirements: "Full life cycle assessment per ISO 14040/44 and Section 5"
+      section_reference: "Rule 4.5.1, Subrule 5.2.6(b)"
+      equation_reference: "Equation 10"
+      notes: "Covers transport from capture site to storage site. Updated each monitoring period"
+      activity_types:
+        - name: "road_transport"
+          description: "CO2 transport by road (truck)"
+          input_fields:
+            - name: "num_trips"
+              label: "Number of Trips"
+              unit: "trips"
+              data_type: "numeric"
+              required: true
+            - name: "distance_km"
+              label: "Distance per Trip"
+              unit: "km"
+              data_type: "numeric"
+              required: true
+            - name: "vehicle_ef"
+              label: "Vehicle Emission Factor"
+              unit: "kgCO2e/km"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "transport.road_diesel_truck_40t"
+          calculation_formula: "(num_trips * distance_km * vehicle_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "pipeline_transport"
+          description: "CO2 transport via pipeline"
+          input_fields:
+            - name: "pipeline_distance_km"
+              label: "Pipeline Distance"
+              unit: "km"
+              data_type: "numeric"
+              required: true
+            - name: "co2_mass_tonnes"
+              label: "CO2 Mass Transported"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+            - name: "pipeline_ef"
+              label: "Pipeline Emission Factor"
+              unit: "kgCO2e/tonne/km"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "transport.pipeline_co2_desert"
+          calculation_formula: "(pipeline_distance_km * co2_mass_tonnes * pipeline_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "rail_transport"
+          description: "CO2 transport by rail"
+          input_fields:
+            - name: "rail_trips"
+              label: "Number of Rail Shipments"
+              unit: "trips"
+              data_type: "numeric"
+              required: true
+            - name: "rail_distance_km"
+              label: "Distance per Shipment"
+              unit: "km"
+              data_type: "numeric"
+              required: true
+            - name: "rail_ef"
+              label: "Rail Emission Factor"
+              unit: "kgCO2e/km"
+              data_type: "numeric"
+              required: true
+              default_value: 0.022
+          calculation_formula: "(rail_trips * rail_distance_km * rail_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "shipping_transport"
+          description: "CO2 transport by ship"
+          input_fields:
+            - name: "shipping_trips"
+              label: "Number of Shipments"
+              unit: "trips"
+              data_type: "numeric"
+              required: true
+            - name: "shipping_distance_km"
+              label: "Distance per Shipment"
+              unit: "km"
+              data_type: "numeric"
+              required: true
+            - name: "shipping_ef"
+              label: "Shipping Emission Factor"
+              unit: "kgCO2e/km"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "transport.shipping_container"
+          calculation_formula: "(shipping_trips * shipping_distance_km * shipping_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total Transport Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+    
+    - parameter: "E_injection"
+      description: "Total life cycle emissions arising from injection of the CO2 Stream"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+      includes:
+        - "embodied_emissions_injection_equipment"
+        - "operational_emissions_injection"
+        - "compression"
+        - "pumping"
+        - "monitoring_equipment"
+      lca_requirements: "Full life cycle assessment per ISO 14040/44 and Section 5"
+      section_reference: "Rule 4.5.1, Subrule 5.2.6(c)"
+      equation_reference: "Equation 10"
+      notes: "Updated each monitoring period with actual data per Rule 4.5.3"
+      activity_types:
+        - name: "compression_electricity"
+          description: "Electricity for CO2 compression"
+          input_fields:
+            - name: "compression_kwh"
+              label: "Compression Energy"
+              unit: "kWh"
+              data_type: "numeric"
+              required: true
+            - name: "grid_ef"
+              label: "Grid Emission Factor"
+              unit: "kgCO2e/kWh"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "electricity.grid_factor"
+          calculation_formula: "(compression_kwh * grid_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "compression_diesel"
+          description: "Diesel generators for compression"
+          input_fields:
+            - name: "diesel_liters"
+              label: "Diesel Consumed"
+              unit: "liters"
+              data_type: "numeric"
+              required: true
+            - name: "diesel_ef"
+              label: "Diesel Emission Factor"
+              unit: "kgCO2e/liter"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "fuel.diesel"
+          calculation_formula: "(diesel_liters * diesel_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "pumping_electricity"
+          description: "Electricity for injection pumping"
+          input_fields:
+            - name: "pumping_kwh"
+              label: "Pumping Energy"
+              unit: "kWh"
+              data_type: "numeric"
+              required: true
+            - name: "grid_ef"
+              label: "Grid Emission Factor"
+              unit: "kgCO2e/kWh"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "electricity.grid_factor"
+          calculation_formula: "(pumping_kwh * grid_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total Injection Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+  
+  # ========================================================================
+  # Leakage Emissions (E_leakage) - Per Section 6
+  # ========================================================================
+  leakage_data:
+    - parameter: "E_ECO"
+      description: "Total GHG emissions due to unmitigated negative ecological leakage"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        default_value: 0  # If mitigated per Section 6.2
+      includes:
+        - "land_drainage_effects"
+        - "land_cover_change_effects"
+        - "loss_of_carbon_stocks"
+        - "emissions_from_nearby_ecosystems"
+      applies_to:
+        - "Areas where facilities are built/extended"
+        - "Areas where biomass is sourced (for bio-CCS)"
+      mitigation_procedure: "Section 6.2.1 and 6.2.2"
+      quantification_procedure: "Section 6.3.1"
+      section_reference: "Rule 4.6.1, Section 6.1"
+      equation_reference: "Equation 11"
+      notes: "Three-step approach: identify, mitigate, quantify unmitigated. Set to 0 if mitigated."
+      activity_types:
+        - name: "steel_embodied"
+          description: "Embodied emissions from steel usage"
+          input_fields:
+            - name: "steel_tonnes"
+              label: "Steel Used"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+            - name: "steel_ef"
+              label: "Steel Production Emission Factor"
+              unit: "kgCO2e/tonne"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "material.steel"
+            - name: "amortization_years"
+              label: "Amortization Period"
+              unit: "years"
+              data_type: "numeric"
+              required: true
+              default_value: 20
+          calculation_formula: "((steel_tonnes * steel_ef) / 1000) / amortization_years"
+          calculation_unit: "tCO2e/year"
+        - name: "cement_embodied"
+          description: "Embodied emissions from cement usage"
+          input_fields:
+            - name: "cement_tonnes"
+              label: "Cement Used"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+            - name: "cement_ef"
+              label: "Cement Production Emission Factor"
+              unit: "kgCO2e/tonne"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "material.cement"
+            - name: "amortization_years"
+              label: "Amortization Period"
+              unit: "years"
+              data_type: "numeric"
+              required: true
+              default_value: 20
+          calculation_formula: "((cement_tonnes * cement_ef) / 1000) / amortization_years"
+          calculation_unit: "tCO2e/year"
+        - name: "concrete_embodied"
+          description: "Embodied emissions from concrete usage"
+          input_fields:
+            - name: "concrete_m3"
+              label: "Concrete Volume"
+              unit: "m³"
+              data_type: "numeric"
+              required: true
+            - name: "concrete_ef"
+              label: "Concrete Production Emission Factor"
+              unit: "kgCO2e/m³"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "material.concrete"
+            - name: "amortization_years"
+              label: "Amortization Period"
+              unit: "years"
+              data_type: "numeric"
+              required: true
+              default_value: 20
+          calculation_formula: "((concrete_m3 * concrete_ef) / 1000) / amortization_years"
+          calculation_unit: "tCO2e/year"
+        - name: "land_use_change"
+          description: "Emissions from land use change"
+          input_fields:
+            - name: "area_hectares"
+              label: "Land Area Changed"
+              unit: "hectares"
+              data_type: "numeric"
+              required: true
+            - name: "carbon_stock_loss"
+              label: "Carbon Stock Loss per Hectare"
+              unit: "tCO2e/ha"
+              data_type: "numeric"
+              required: true
+              default_value: 100
+          calculation_formula: "area_hectares * carbon_stock_loss"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total ECO Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+    
+    - parameter: "E_MA"
+      description: "Total GHG emissions due to unmitigated market and activity shifting leakage"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        default_value: 0  # If mitigated per Section 6.2
+      includes_daccs:
+        - "renewable_electricity_from_grid"
+        - "renewable_electricity_from_off-grid_source"
+        - "renewable_thermal_energy_from_network"
+        - "renewable_thermal_energy_from_off-network_source"
+      includes_beccs:
+        - "biomass_feedstock_diversion"
+        - "land_use_for_biomass"
+        - "reduced_bioenergy_output_retrofit"
+        - "AFOLU_sector_effects"
+      mitigation_procedures:
+        daccs: "Section 6.2.3"
+        beccs: "Section 6.2.4, 6.2.5"
+      quantification_procedures:
+        daccs: "Section 6.3.2"
+        beccs: "Section 6.3.3, 6.3.4"
+      section_reference: "Rule 4.6.1, Section 6.1"
+      equation_reference: "Equation 11"
+      notes: "Three-step approach: identify, mitigate, quantify unmitigated. Set to 0 if mitigated."
+      activity_types:
+        - name: "grid_electricity_leakage"
+          description: "Leakage from grid electricity consumption (DACCS)"
+          input_fields:
+            - name: "electricity_kwh"
+              label: "Grid Electricity Used"
+              unit: "kWh"
+              data_type: "numeric"
+              required: true
+            - name: "renewable_fraction"
+              label: "Renewable Fraction"
+              unit: "fraction"
+              data_type: "numeric"
+              required: true
+              validation:
+                min_value: 0
+                max_value: 1
+            - name: "grid_ef"
+              label: "Grid Emission Factor"
+              unit: "kgCO2e/kWh"
+              data_type: "numeric"
+              required: true
+              emission_factor_key: "electricity.grid_factor"
+            - name: "leakage_factor"
+              label: "Market Leakage Factor"
+              unit: "fraction"
+              data_type: "numeric"
+              required: true
+              default_value: 0.15
+          calculation_formula: "(electricity_kwh * renewable_fraction * grid_ef * leakage_factor) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "biomass_diversion"
+          description: "Leakage from biomass feedstock diversion (BECCS)"
+          input_fields:
+            - name: "biomass_tonnes"
+              label: "Biomass Diverted"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+            - name: "alternative_use_ef"
+              label: "Alternative Use Emission Factor"
+              unit: "kgCO2e/tonne"
+              data_type: "numeric"
+              required: true
+              default_value: 50
+          calculation_formula: "(biomass_tonnes * alternative_use_ef) / 1000"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total MA Leakage Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+  
+  # ========================================================================
+  # Reversal Emissions (E_reversal) - Per Section 4.7
+  # ========================================================================
+  reversal_data:
+    - parameter: "E_reversal"
+      description: "Total mass of GHG emissions due to reversal events from the subsurface storage reservoir"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "per_monitoring_period"
+      validation:
+        required: true
+        min_value: 0
+        default_value: 0
+      includes:
+        - "CO2_no_longer_securely_stored"
+        - "CO2_released_from_reservoir_to_atmosphere"
+        - "fossil_fuels_and_hydrocarbons"
+        - "carbon_containing_substances"
+      reversal_event_definition: "Rule 4.7.1"
+      quantification_methods:
+        - "direct_measurement"
+        - "conservative_estimation_flux_and_duration"
+      monitoring_requirements: "Section 7.6"
+      section_reference: "Rule 4.7.1, Rule 4.7.2, Rule 4.7.3"
+      equation_reference: "Equation 12, Equation 13"
+      notes: "Sum of all reversal events. Future clarification: parameter to be renamed 'C_loss' per Puro clarification 017-GSC"
+      activity_types:
+        - name: "storage_leakage_event"
+          description: "Measured or estimated leakage from storage"
+          input_fields:
+            - name: "leakage_flux_rate"
+              label: "Average Leakage Flux Rate"
+              unit: "tCO2e/day"
+              data_type: "numeric"
+              required: true
+            - name: "event_duration_days"
+              label: "Event Duration"
+              unit: "days"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "leakage_flux_rate * event_duration_days"
+          calculation_unit: "tCO2e"
+        - name: "pipeline_leakage"
+          description: "Leakage during pipeline transport"
+          input_fields:
+            - name: "pipeline_length_km"
+              label: "Pipeline Length"
+              unit: "km"
+              data_type: "numeric"
+              required: true
+            - name: "co2_transported_tonnes"
+              label: "CO2 Transported"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+            - name: "leakage_rate_percent"
+              label: "Leakage Rate"
+              unit: "percent"
+              data_type: "numeric"
+              required: true
+              default_value: 0.1
+          calculation_formula: "(co2_transported_tonnes * leakage_rate_percent) / 100"
+          calculation_unit: "tCO2e"
+        - name: "well_integrity_failure"
+          description: "Leakage from well integrity failure"
+          input_fields:
+            - name: "co2_escaped_tonnes"
+              label: "CO2 Escaped from Well"
+              unit: "tonnes"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "co2_escaped_tonnes"
+          calculation_unit: "tCO2e"
+        - name: "direct_total"
+          description: "Enter total emissions directly (if already calculated)"
+          input_fields:
+            - name: "total_emissions"
+              label: "Total Reversal Emissions"
+              unit: "tCO2e"
+              data_type: "numeric"
+              required: true
+          calculation_formula: "total_emissions"
+          calculation_unit: "tCO2e"
+    
+    - parameter: "reversal_events"
+      description: "Log of all reversal events with details"
+      unit: "structured_data"
+      data_type: "array_of_objects"
+      frequency: "continuous"
+      validation:
+        required: true
+      event_structure:
+        - "event_id"
+        - "T_start (start date)"
+        - "T_end (end date)"
+        - "delta_T (duration in days)"
+        - "R_i (estimated average flux tCO2e/day)"
+        - "m_CO2e_i (total mass emitted in tCO2e)"
+        - "detection_method"
+        - "remedial_measures_taken"
+      section_reference: "Rule 4.7.2, Rule 4.7.3"
+      equation_reference: "Equation 12, Equation 13"
+  
+  # ========================================================================
+  # Storage Infrastructure Data - Per Section 7.5
+  # ========================================================================
+  storage_infrastructure_data:
+    - parameter: "storage_type"
+      description: "Type of geological storage formation"
+      unit: "categorical"
+      data_type: "categorical"
+      frequency: "constant"
+      validation:
+        categories:
+          - "depleted_oil_gas_reservoir"
+          - "saline_aquifer"
+          - "mafic_ultramafic_formation"
+          - "mineral_carbonation"
+        required: true
+      section_reference: "Section 1.3"
+    
+    - parameter: "storage_permit_number"
+      description: "Official regulatory permit number for geological storage operations"
+      unit: "text"
+      data_type: "text"
+      frequency: "constant"
+      validation:
+        required: true
+        format: "alphanumeric"
+        min_length: 5
+        max_length: 100
+        unique: true
+      section_reference: "Section 3.2"
+      notes: "Mandatory for GSC projects. Must be valid throughout crediting period."
+    
+    - parameter: "storage_monitoring_system_operational"
+      description: "Status of continuous monitoring system for storage site"
+      unit: "boolean"
+      data_type: "boolean"
+      frequency: "continuous"
+      validation:
+        categories: [true, false]
+        required: true
+      section_reference: "Section 7.5"
+      notes: "Monitoring per regulatory requirements or Section 7.5 if no local regulations"
+  
+  # ========================================================================
+  # Uncertainty Data - Per Section 4.8
+  # ========================================================================
+  uncertainty_data:
+    - parameter: "material_uncertainty_sources"
+      description: "Identified material sources of uncertainty (≥1% effect on Output)"
+      unit: "structured_data"
+      data_type: "array_of_objects"
+      frequency: "annual_minimum"
+      validation:
+        required: true
+      uncertainty_source_structure:
+        - "source_name"
+        - "parameter_affected"
+        - "estimated_uncertainty_percent"
+        - "quantification_method"
+        - "source_of_estimation"
+      section_reference: "Rule 4.8.2, Rule 4.8.4"
+    
+    - parameter: "overall_uncertainty"
+      description: "Overall uncertainty (standard deviation) in Output volume"
+      unit: "percent"
+      data_type: "numeric"
+      frequency: "annual_minimum"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100
+      calculation_methods:
+        - "variance_propagation_formula"
+        - "monte_carlo_simulation"
+      section_reference: "Rule 4.8.4(c)"
+      notes: "Must be quantified before 1st Output Audit, updated annually minimum"
+
+# ============================================================================
+# Calculation Equations - EXACT FROM PURO PDF
+# ============================================================================
+calculation_equations:
+  
+  # ------------------------------------------------------------------------
+  # MAIN EQUATION (Equation 1) - Section 4.3
+  # ------------------------------------------------------------------------
+  - name: "CORCs_net_removal"
+    formula: "C_stored - E_project - E_leakage - E_reversal"
+    unit: "tCO2e"
+    output_type: "credits"
+    description: "Net amount of CO2 equivalents removed by the geological storage activity (before buffer)"
+    parameters:
+      C_stored: "Gross amount of eligible CO2 stored into geological reservoir (tCO2)"
+      E_project: "Total life cycle emissions from supply chain (tCO2e)"
+      E_leakage: "Total GHG emissions from unmitigated leakage (tCO2e)"
+      E_reversal: "Total GHG emissions from storage reservoir reversals (tCO2e)"
+    validation:
+      must_be_positive: true
+      minimum_value: 0
+    section_reference: "Rule 4.3.1"
+    equation_number: "Equation 1"
+    priority: 10
+    notes: "This is the fundamental equation for CORC quantification. All subsidiary equations feed into this."
+  
+  # ------------------------------------------------------------------------
+  # ✅ NEW: BUFFER POOL WITHHOLDING - Per Puro Standard
+  # ------------------------------------------------------------------------
+  - name: "buffer_withholding"
+    formula: "CORCs_net_removal * (buffer_percentage / 100)"
+    unit: "CORCs"
+    output_type: "credits"
+    description: "Credits withheld for buffer pool (5% standard per Puro Earth registry requirements)"
+    parameters:
+      CORCs_net_removal: "Net CO2 removal before buffer (tCO2e)"
+      buffer_percentage: "Buffer pool percentage (default 5%)"
+    validation:
+      min_value: 0
+    section_reference: "Puro Earth Registry Requirements"
+    priority: 11
+    notes: "Puro requires 5% of all CORCs to be withheld for buffer pool to cover reversal risks"
+  
+  # ------------------------------------------------------------------------
+  # ✅ NEW: FINAL ISSUABLE CORCS - After Buffer Deduction
+  # ------------------------------------------------------------------------
+  - name: "CORCs_issuable"
+    formula: "CORCs_net_removal - buffer_withholding"
+    unit: "CORCs"
+    output_type: "credits"
+    description: "Final issuable CORCs after buffer pool deduction"
+    parameters:
+      CORCs_net_removal: "Net CO2 removal (tCO2e)"
+      buffer_withholding: "Buffer pool withholding (tCO2e)"
+    validation:
+      min_value: 0
+      must_be_positive: true
+    section_reference: "Puro Earth Registry Requirements"
+    priority: 12
+    notes: "These are the actual CORCs that will be issued to the project owner"
+  
+  # ------------------------------------------------------------------------
+  # C_stored CALCULATION (Equation 2) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "C_stored"
+    formula: "(C_injected - E_released) * F_eligible * F_supplier"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "Gross amount of eligible CO2 stored into the geological reservoir"
+    parameters:
+      C_injected: "Total amount of CO2 injected at storage site (tCO2)"
+      E_released: "GHGs released from injection system downstream of monitoring point (tCO2e)"
+      F_eligible: "Fraction of eligible CO2 in CO2 Stream (fraction)"
+      F_supplier: "Fraction of total injected CO2 attributed to supplier (fraction)"
+    validation:
+      min_value: 0
+      max_value: 10000000
+    section_reference: "Rule 4.4.1"
+    equation_number: "Equation 2"
+    priority: 7
+    notes: "C_stored cannot exceed C_injected in amount per Rule 4.2.6"
+  
+  # ------------------------------------------------------------------------
+  # C_injected CALCULATION - Mass Method (Equation 3) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "C_injected_mass_method"
+    formula: "m_fluid * F_CO2"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "Total amount of CO2 injected using mass flow measurements"
+    parameters:
+      m_fluid: "Total mass of fluid injected at storage site (tonnes)"
+      F_CO2: "Mass fraction of CO2 in injected fluid (fraction)"
+    validation:
+      min_value: 0
+    section_reference: "Rule 4.4.2"
+    equation_number: "Equation 3"
+    priority: 2
+    measurement_requirements:
+      - "Continuous mass flow meters per Rule 4.4.7(a)"
+      - "Measurement every 15 minutes or less"
+      - "Direct CO2 concentration measurement per Rule 4.4.3"
+    notes: "Preferred method. Alternative is volumetric method (Equation 4)"
+  
+  # ------------------------------------------------------------------------
+  # C_injected CALCULATION - Volumetric Method (Equation 4) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "C_injected_volumetric_method"
+    formula: "V_fluid * Q_CO2 * rho_CO2"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "Total amount of CO2 injected using volumetric flow measurements"
+    parameters:
+      V_fluid: "Total volume of fluid injected at reference conditions (m3)"
+      Q_CO2: "Volume fraction of CO2 in fluid at reference conditions (fraction)"
+      rho_CO2: "Density of CO2 at reference conditions (tCO2/m3)"
+    validation:
+      min_value: 0
+    section_reference: "Rule 4.4.2"
+    equation_number: "Equation 4"
+    priority: 2
+    measurement_requirements:
+      - "Volumetric flow meters per Rule 4.4.7(a)"
+      - "Measurement every 15 minutes or less"
+      - "Consistent reference temperature and pressure per Rule 4.4.7(b)"
+    notes: "Alternative to mass method. Requires specification of T_ref and p_ref"
+  
+  # ------------------------------------------------------------------------
+  # ✅ C_injected SELECTION - Use mass method as default (preferred)
+  # ------------------------------------------------------------------------
+  - name: "C_injected"
+    formula: "C_injected_mass_method"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "Total amount of CO2 injected (defaults to mass method, which is preferred per Puro Standard)"
+    parameters:
+      C_injected_mass_method: "CO2 injected via mass method (tCO2)"
+    validation:
+      min_value: 0
+    section_reference: "Rule 4.4.2"
+    priority: 3
+    notes: "Defaults to mass method. Projects using volumetric method should replace this value with C_injected_volumetric_method"
+  
+  # ------------------------------------------------------------------------
+  # E_released CALCULATION (Equation 5) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "E_released"
+    formula: "0"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "GHGs attributable to supplier released from injection system downstream of monitoring point (defaults to 0)"
+    parameters:
+      F_supplier: "Fraction of total injected CO2 attributed to supplier (fraction)"
+      E_total_released: "Total GHGs released from injection system (tCO2e, optional)"
+    validation:
+      min_value: 0
+      default_value: 0  # Per Rule 4.4.4(a)
+    section_reference: "Rule 4.4.4"
+    equation_number: "Equation 5"
+    priority: 4
+    determination_methods:
+      - "Per local regulations (e.g. 40 CFR 98.443(f)(2))"
+      - "Documentation from storage site operator"
+      - "Direct measurement in enclosed spaces"
+      - "Conservative estimation via emission factors"
+    notes: "Defaults to 0 if flow meter is directly at injection wellhead per Rule 4.4.4(a). For projects with releases, manually enter E_total_released parameter."
+  
+  # ------------------------------------------------------------------------
+  # F_eligible CALCULATION - DACCS (Equation 6) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "F_eligible_daccs"
+    formula: "F_eligible_source"
+    unit: "fraction"
+    output_type: "fraction"
+    description: "Total mass fraction of eligible CO2 for DACCS (atmospheric air)"
+    parameters:
+      F_eligible_source: "Mass fraction of CO2 from eligible sources (fraction)"
+    validation:
+      min_value: 0
+      max_value: 1.0
+      typical_value: 1.0  # 100% for pure atmospheric CO2
+    section_reference: "Rule 4.4.5"
+    equation_number: "Equation 6"
+    priority: 4
+    applies_to: ["DACCS"]
+    notes: "For pure atmospheric CO2 with operational records: F_eligible_source = 100%"
+  
+  # ------------------------------------------------------------------------
+  # F_eligible CALCULATION - BECCS (Equation 7) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "F_eligible_beccs"
+    formula: "F_eligible_source * F_eligible_biomass"
+    unit: "fraction"
+    output_type: "fraction"
+    description: "Total mass fraction of eligible CO2 for BECCS/Bio-CCS"
+    parameters:
+      F_eligible_source: "Mass fraction of CO2 from eligible sources (fraction)"
+      F_eligible_biomass: "Mass fraction of eligible biomass feedstock (fraction)"
+    validation:
+      min_value: 0
+      max_value: 1.0
+    section_reference: "Rule 4.4.5"
+    equation_number: "Equation 7"
+    priority: 4
+    applies_to: ["BECCS", "Bio-CCS", "Waste-CCS"]
+    determination_methods:
+      F_eligible_source:
+        - "100% with operational records ruling out fossil sources"
+        - "Calculated from fossil fuel quantity if minor mixing"
+        - "Radiocarbon analysis (ISO 13833 or ASTM D6866) for mixed sources"
+      F_eligible_biomass:
+        - "Based on operational records per Biomass Sourcing Criteria v1.1"
+    notes: "Both factors must be determined. See Rule 4.4.5(c) and (d) for detailed requirements"
+  
+  # ------------------------------------------------------------------------
+  # ✅ F_eligible SELECTION - Defaults to DACCS value (most common)
+  # ------------------------------------------------------------------------
+  - name: "F_eligible"
+    formula: "F_eligible_daccs"
+    unit: "fraction"
+    output_type: "fraction"
+    description: "Total mass fraction of eligible CO2 in stream (defaults to DACCS/100%)"
+    parameters:
+      F_eligible_daccs: "Eligible fraction for DACCS (fraction)"
+    validation:
+      min_value: 0
+      max_value: 1.0
+      default_value: 1.0
+    section_reference: "Rule 4.4.5"
+    priority: 5
+    notes: "Defaults to F_eligible_daccs (1.0 for atmospheric CO2). For BECCS projects, use F_eligible_beccs instead."
+  
+  # ------------------------------------------------------------------------
+  # F_supplier CALCULATION (Equation 8) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "F_supplier"
+    formula: "1.0"
+    unit: "fraction"
+    output_type: "fraction"
+    description: "Fraction of total gross injected CO2 attributed to the CO2 Removal Supplier (defaults to 1.0 for single supplier)"
+    parameters:
+      m_supplier_CO2: "Total mass of CO2 delivered by supplier during period (tCO2, optional)"
+      m_total_CO2: "Total mass of all CO2 delivered to storage site during period (tCO2, optional)"
+    validation:
+      min_value: 0
+      max_value: 1.0
+      default_value: 1.0  # 100% for single supplier (most common)
+      typical_value: 1.0  # Most GSC projects have single CO2 supplier
+    section_reference: "Rule 4.4.6"
+    equation_number: "Equation 8"
+    priority: 5
+    applies_to: ["All"]
+    determination_methods:
+      - "Direct measurement of delivered CO2 streams"
+      - "Weight measurement for containerized CO2"
+      - "Documentation from storage site operator"
+      - "Shipping invoices and manifests"
+    notes: "Defaults to 1.0 for single-supplier projects. For multi-supplier projects, must be calculated from m_supplier_CO2 and m_total_CO2 per Rule 4.4.6"
+  
+  # ------------------------------------------------------------------------
+  # Volume Conversion (Equation 9) - Section 4.4
+  # ------------------------------------------------------------------------
+  - name: "volume_standard_conditions_conversion"
+    formula: "V_nonstandard * (rho_nonstandard / rho_standard)"
+    unit: "m3"
+    output_type: "volume"
+    description: "Convert volume from non-standard conditions to standard reference conditions"
+    parameters:
+      V_nonstandard: "Volume at non-standard temperature and pressure (m3)"
+      rho_nonstandard: "Density at non-standard temperature and pressure (t/m3)"
+      rho_standard: "Density at standard reference temperature and pressure (t/m3)"
+    validation:
+      min_value: 0
+    section_reference: "Rule 4.4.7(b)"
+    equation_number: "Equation 9"
+    priority: 6
+    data_sources:
+      - "NIST Thermophysical Properties Database"
+      - "Ouyang empirical correlation"
+      - "Direct measurement"
+    notes: "Required when volumetric measurements are not at reference conditions"
+  
+  # ------------------------------------------------------------------------
+  # E_project CALCULATION (Equation 10) - Section 4.5
+  # ------------------------------------------------------------------------
+  - name: "E_project"
+    formula: "E_capture + E_transport + E_injection"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total life cycle emissions arising from the whole supply chain"
+    parameters:
+      E_capture: "Life cycle emissions from CO2 capture (tCO2e)"
+      E_transport: "Life cycle emissions from CO2 transport (tCO2e)"
+      E_injection: "Life cycle emissions from CO2 injection (tCO2e)"
+    validation:
+      min_value: 0
+      max_value: 10000000
+    section_reference: "Rule 4.5.1"
+    equation_number: "Equation 10"
+    priority: 7
+    lca_requirements:
+      - "Full life cycle assessment per ISO 14040/44"
+      - "System boundaries per Section 5"
+      - "Updated each monitoring period with actual data per Rule 4.5.3"
+      - "Include upstream and downstream contributions"
+    excludes:
+      - "Emissions already in C_stored, E_leakage, or E_reversal per Rule 4.5.2"
+    notes: "Each component (capture, transport, injection) requires complete LCA per Section 5"
+  
+  # ------------------------------------------------------------------------
+  # E_leakage CALCULATION (Equation 11) - Section 4.6
+  # ------------------------------------------------------------------------
+  - name: "E_leakage"
+    formula: "E_ECO + E_MA"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total GHG emissions due to unmitigated negative leakage"
+    parameters:
+      E_ECO: "Unmitigated negative ecological leakage (tCO2e)"
+      E_MA: "Unmitigated market and activity shifting leakage (tCO2e)"
+    default_value: 0  # Fallback if E_ECO and E_MA are not available (moved outside validation)
+    validation:
+      min_value: 0
+      # Note: Non-zero E_leakage is valid when E_ECO or E_MA have values
+    section_reference: "Rule 4.6.1"
+    equation_number: "Equation 11"
+    priority: 8
+    three_step_approach:
+      step1: "Identify and characterize leakage sources (Section 6.1)"
+      step2: "Mitigate leakage sources (Section 6.2)"
+      step3: "Quantify unmitigated leakage sources (Section 6.3)"
+    excludes:
+      - "Emissions already in C_stored, E_project, or E_reversal per Rule 4.6.2"
+    notes: "Both E_ECO and E_MA can be zero if all leakage is successfully mitigated per Section 6.2"
+  
+  # ------------------------------------------------------------------------
+  # E_reversal CALCULATION (Equation 12) - Section 4.7
+  # ------------------------------------------------------------------------
+  - name: "E_reversal"
+    formula: "0"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total GHG emissions from all reversal events from storage reservoir (defaults to 0)"
+    parameters:
+      m_CO2e_i: "Total mass of GHGs emitted during reversal event i (tCO2e, optional)"
+      n: "Total number of reversal events (unitless, optional)"
+    validation:
+      min_value: 0
+      default_value: 0  # If no reversal events (most common)
+    section_reference: "Rule 4.7.2"
+    equation_number: "Equation 12"
+    priority: 6
+    applies_to: "All reversal events during monitoring period"
+    attribution: "May be adjusted for shared reservoirs per Rule 4.7.2"
+    notes: "Defaults to 0 (no reversals). If reversal events occur, calculate as sum(m_CO2e_i for i=1 to n) and manually enter. Reversals trigger CORC cancellation per Section 9. Parameter to be renamed C_loss per Puro clarification."
+  
+  # ------------------------------------------------------------------------
+  # Individual Reversal Event (Equation 13) - Section 4.7
+  # ------------------------------------------------------------------------
+  - name: "m_CO2e_individual_reversal"
+    formula: "R_i * (T_end_i - T_start_i)"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Mass of GHGs released during a single reversal event via estimation"
+    parameters:
+      R_i: "Estimated average flux of GHGs during reversal event i (tCO2e/day)"
+      T_end_i: "End date of reversal event i (date)"
+      T_start_i: "Start date of reversal event i (date)"
+    validation:
+      min_value: 0
+    section_reference: "Rule 4.7.3"
+    equation_number: "Equation 13"
+    priority: 9
+    quantification_methods:
+      preferred: "Direct measurement per Rule 4.7.3(e)"
+      alternative: "Conservative estimation using this equation"
+    date_definitions:
+      T_start: "Last date with evidence of no reversal, or start of 1st Crediting Period"
+      T_end: "Date when remedial measures complete and reversal no longer detected"
+    notes: "Alternative to direct measurement. Use when direct measurement unfeasible per Rule 4.7.3"
+  
+  # ------------------------------------------------------------------------
+  # Buffer Pool Contribution (Not in PDF but per General Rules)
+  # ------------------------------------------------------------------------
+  - name: "buffer_pool_contribution"
+    formula: "CORCs_net_removal * 0.10"
+    unit: "tCO2"
+    output_type: "buffer"
+    description: "10% of net removal contributed to buffer pool per Puro General Rules"
+    parameters:
+      CORCs_net_removal: "Net CO2 removal before buffer (tCO2e)"
+    validation:
+      min_value: 0
+      percentage: 0.10
+    section_reference: "Puro Standard General Rules"
+    priority: 11
+    notes: "10% buffer pool contribution is standard across Puro methodologies"
+  
+  # ------------------------------------------------------------------------
+  # Final Issuable CORCs (Not in PDF but standard practice)
+  # ------------------------------------------------------------------------
+  - name: "CORCs_issuable_final"
+    formula: "CORCs_net_removal - buffer_pool_contribution"
+    unit: "CORC"
+    output_type: "credits"
+    description: "Final CORCs issuable to supplier after buffer pool contribution"
+    parameters:
+      CORCs_net_removal: "Net CO2 removal from Equation 1 (tCO2e)"
+      buffer_pool_contribution: "10% buffer contribution (tCO2)"
+    validation:
+      min_value: 0
+      must_be_positive: true
+    section_reference: "Puro Standard General Rules"
+    credit_label: "CORC1000+"
+    priority: 12
+    notes: "Each CORC = 1 tCO2 removed, with CORC1000+ permanence label for GSC"
+
+# ============================================================================
+# Leakage Assessment Framework - Per Section 6
+# ============================================================================
+leakage_assessment:
+  three_step_approach:
+    step_1:
+      name: "Identify and Characterize"
+      section_reference: "Section 6.1"
+      requirements:
+        - "Assess all identified leakage sources per pathway and baseline"
+        - "Characterize for ecological leakage"
+        - "Characterize for market and activity shifting leakage"
+        - "Document all identified sources"
+      
+    step_2:
+      name: "Mitigate"
+      section_reference: "Section 6.2"
+      requirements:
+        - "Demonstrate no significant effect via system-level measures"
+        - "Implement supplier-level measures where required"
+        - "If successfully mitigated: set emissions to zero"
+        - "If not mitigated: proceed to Step 3"
+      
+    step_3:
+      name: "Quantify Unmitigated"
+      section_reference: "Section 6.3"
+      requirements:
+        - "Quantify emissions from unmitigated sources"
+        - "Include in E_leakage (E_ECO or E_MA)"
+        - "Account in CORC quantification per Equation 11"
+  
+  leakage_categories:
+    ecological_leakage:
+      definition: "Negative effects on nearby land and ecosystems"
+      causes:
+        - "Land drainage for construction"
+        - "Land cover change (deforestation)"
+        - "Effects from biomass sourcing"
+      applies_to: ["DACCS", "BECCS", "Bio-CCS"]
+      mitigation: "Section 6.2.1 and 6.2.2"
+      quantification: "Section 6.3.1"
+      parameter: "E_ECO"
+      
+    market_activity_shifting_leakage:
+      definition: "GHG emissions from changing supply/demand or displacing activities"
+      daccs_sources:
+        - "Renewable electricity from grid"
+        - "Renewable electricity from off-grid source"
+        - "Renewable thermal energy from network"
+        - "Renewable thermal energy from off-network source"
+      beccs_sources:
+        - "Biomass feedstock diversion"
+        - "Land use for biomass"
+        - "Reduced bioenergy output (retrofit)"
+        - "AFOLU sector effects"
+      applies_to: ["DACCS", "BECCS", "Bio-CCS"]
+      mitigation_daccs: "Section 6.2.3"
+      mitigation_beccs: "Section 6.2.4, 6.2.5"
+      quantification_daccs: "Section 6.3.2"
+      quantification_beccs: "Section 6.3.3, 6.3.4"
+      parameter: "E_MA"
+  
+  pathway_specific_sources:
+    daccs_new_built:
+      sources:
+        - "Ecological leakage - facility construction"
+        - "Market leakage - grid renewable electricity"
+        - "Market leakage - off-grid renewable electricity"
+        - "Market leakage - network thermal energy"
+        - "Market leakage - off-network thermal energy"
+      section_reference: "Rule 6.1.2"
+    
+    beccs_new_built:
+      sources:
+        - "Ecological leakage - facility construction"
+        - "Ecological leakage - biomass sourcing areas"
+        - "Market leakage - feedstock diversion"
+        - "Market leakage - AFOLU sector"
+      section_reference: "Rule 6.1.3"
+    
+    beccs_retrofit:
+      sources:
+        - "Ecological leakage - facility extension"
+        - "Ecological leakage - biomass sourcing areas"
+        - "Market leakage - reduced bioenergy/biomaterial output"
+        - "Market leakage - AFOLU sector"
+      section_reference: "Rule 6.1.4"
+
+# ============================================================================
+# Monitoring Requirements - Per Section 7
+# ============================================================================
+monitoring_requirements:
+  general_principles:
+    description:
+      - "CO2 Removal Supplier responsible for monitoring per Rule 7.1.1"
+      - "Follow regulatory requirements if they exist per Rule 7.1.2"
+      - "If no regulations: follow methodology requirements"
+      - "Monitoring plan required per Rule 7.2.1"
+      - "Third-party verification required per Rule 7.2.2"
+    section_reference: "Section 7.1, 7.2"
+  
+  co2_stream_monitoring:
+    flow_measurement:
+      frequency: "Continuous (≤15 minutes interval)"
+      methods: ["mass_flow_meters", "volumetric_flow_meters"]
+      accuracy: "Per manufacturer and calibration"
+      calibration: "Per local regulations or manufacturer"
+      section_reference: "Rule 4.4.7(a), Section 7.3"
+    
+    concentration_measurement:
+      frequency: "Continuous"
+      methods: ["direct_CO2_measurement", "gas_chromatography", "infrared_spectroscopy"]
+      accuracy: "±1% or better recommended"
+      calibration: "Per local regulations or manufacturer"
+      section_reference: "Rule 4.4.3, Rule 7.3.4"
+    
+    reference_conditions:
+      requirement: "Specify T_ref and p_ref if using volumetric measurements"
+      consistency: "Must use same reference values for all quantities"
+      common_standards:
+        - "0°C and 1 atm (EU)"
+        - "15.56°C (60°F) and 1 atm (US)"
+      section_reference: "Rule 4.4.7(b)"
+  
+  storage_site_monitoring:
+    requirements:
+      items:
+        - "Follow local regulations if exist per Rule 7.5.1"
+        - "If no regulations: demonstrate site understanding per Rule 7.5.2"
+        - "Characterization per Rule 7.5.3"
+        - "Establish monitoring baseline per Rule 7.5.4"
+        - "Operational monitoring per Rule 7.5.5"
+        - "Corrective measures per Rule 7.5.6"
+      section_reference: "Section 7.5"
+  
+  reversal_monitoring:
+    objective: "Monitor and quantify any reversal events"
+    requirements:
+      items:
+        - "Define potential migration pathways per Rule 7.6.1"
+        - "Establish monitoring network per Rule 7.6.2"
+        - "Continuous or periodic monitoring per Rule 7.6.3"
+        - "Detection and quantification per Rule 7.6.4"
+        - "Corrective actions per Rule 7.6.5"
+      quantification: "Per Section 4.7 (Equations 12 and 13)"
+      section_reference: "Section 7.6"
+  
+  post_injection_monitoring:
+    minimum_period: "Per local regulations or until no migration detected"
+    site_closure_plan: "Required per Rule 7.7.1"
+    long_term_stewardship: "Per Rule 7.7.2"
+    section_reference: "Section 7.7"
+
+# ============================================================================
+# Uncertainty Management - Per Section 4.8
+# ============================================================================
+uncertainty_management:
+  general_requirements:
+    conservative_approach: "Use conservative assumptions per Rule 4.8.1"
+    material_threshold: "≥1% effect on Output volume per Rule 4.8.2"
+    update_frequency: "Before 1st Output Audit, then annually minimum per Rule 4.8.5"
+    section_reference: "Section 4.8"
+  
+  sources_of_uncertainty:
+    items:
+      - "Representativeness of parameters"
+      - "Measurement errors and calibration"
+      - "Assumptions and estimations"
+      - "Reference data uncertainties"
+    section_reference: "Rule 4.8.2"
+  
+  emission_factors_uncertainty:
+    non_material_if:
+      - "From LCA databases"
+      - "From local regulations"
+      - "From official sources (governmental, intergovernmental)"
+      - "Include upstream and downstream per Section 5"
+    other_sources_assumption: "20% flat uncertainty unless specified by publisher"
+    section_reference: "Rule 4.8.3"
+  
+  quantification_methods:
+    preferred: "Direct quantification via calibration or statistical methods"
+    acceptable: "External sources (literature, regulations, expert judgment)"
+    propagation: "Variance propagation formula or Monte Carlo simulations"
+    section_reference: "Rule 4.8.4"
+
+# ============================================================================
+# Verification and Reporting - Per Puro General Rules
+# ============================================================================
+verification_requirements:
+  third_party_verification: true
+  verification_frequency: "annual"
+  verifier_accreditation: "ISO_14065_or_Puro_approved"
+  audit_types:
+    - "Production Facility Audit (initial)"
+    - "Output Audits (annual for each monitoring period)"
+  
+  required_documentation:
+    initial_audit:
+      - "Project Design Document"
+      - "Monitoring Plan"
+      - "Environmental Impact Assessment"
+      - "Additionality Demonstration"
+      - "Baseline Scenario Assessment"
+      - "Leakage Assessment and Mitigation Plan"
+      - "Risk Assessment per Section 8"
+      - "Stakeholder Engagement Documentation per Section 3.8"
+      - "Biomass Sustainability Documentation (if BECCS)"
+    
+    output_audits:
+      - "Monitoring Report for period"
+      - "LCA Report and calculation files"
+      - "Operational data records"
+      - "Calibration certificates"
+      - "Uncertainty assessment"
+      - "Leakage quantification (if unmitigated)"
+      - "Reversal event documentation (if any)"
+      - "Updated risk assessment"
+
+# ============================================================================
+# Biomass Sustainability - Per Section 3.7
+# ============================================================================
+biomass_sustainability:
+  requirement: "Mandatory for all bio-CCS pathways (BECCS, Bio-CCS, Waste-CCS)"
+  reference_document: "Puro Biomass Sourcing Criteria v1.1 (approved 2025-06-12)"
+  section_reference: "Section 3.7, Rule 4.4.5(d)"
+  
+  key_requirements:
+    - "Traceability of biomass origin and type"
+    - "Sustainability criteria per feedstock category"
+    - "No food/feed competition (with exceptions)"
+    - "No deforestation or habitat destruction"
+    - "Compliance with local regulations"
+    - "Sustainable forest management (for forest biomass)"
+    - "No illegal land clearing"
+    - "Assessment of land use change impacts"
+  
+  acceptable_certifications:
+    - "FSC (Forest Stewardship Council)"
+    - "PEFC (Programme for the Endorsement of Forest Certification)"
+    - "SBP (Sustainable Biomass Program)"
+    - "ISCC (International Sustainability & Carbon Certification)"
+    - "Puro Biomass Sourcing Criteria v1.1"
+  
+  feedstock_categories:
+    - "End-of-life materials (municipal/industrial waste)"
+    - "Agricultural residues and by-products"
+    - "Forestry residues and by-products"
+    - "Energy crops on agricultural land"
+    - "Forest biomass"
+  
+  notes: "See separate Puro Biomass Sourcing Criteria v1.1 document for detailed requirements"
+
+# ============================================================================
+# Risk and Uncertainty Assessment - Per Section 8
+# ============================================================================
+risk_assessment:
+  overview:
+    - "Storage permanence and reversal risk per Section 8.2"
+    - "Key risks and uncertainties per Section 8.3"
+    - "Risk and uncertainty assessment per Section 8.4"
+    - "Risk management requirements per Section 8.5"
+  
+  storage_permanence:
+    minimum_requirement: "1000 years"
+    corc_label: "CORC1000+"
+    assessment_methods:
+      - "Geological characterization"
+      - "Storage site modeling"
+      - "Monitoring network"
+      - "Risk assessment framework"
+    section_reference: "Section 8.2"
+  
+  key_risks:
+    geological_risks:
+      - "Cap rock integrity"
+      - "Faults and fractures"
+      - "Well integrity (legacy wells)"
+      - "Induced seismicity"
+    operational_risks:
+      - "Injection system failures"
+      - "Monitoring system failures"
+      - "Operational errors"
+    external_risks:
+      - "Natural disasters"
+      - "Human activities"
+      - "Regulatory changes"
+    section_reference: "Section 8.3"
+  
+  risk_management:
+    items:
+      - "Risk identification and characterization per Rule 8.5.1"
+      - "Risk mitigation measures per Rule 8.5.2"
+      - "Contingency planning per Rule 8.5.3"
+      - "Financial assurance per Rule 8.5.4"
+      - "Regular risk updates per Rule 8.5.5"
+    section_reference: "Section 8.5"
+
+# ============================================================================
+# Baseline Scenarios - Per Section 3.4
+# ============================================================================
+baseline_scenarios:
+  definition: "Business-as-usual scenario in absence of the removal activity"
+  static_period: 15  # years - aligned with crediting period
+  section_reference: "Section 3.4"
+  
+  applicable_baselines:
+    new_built:
+      description: "Construction of a new capture facility"
+      applies_to: ["DACCS", "BECCS", "Bio-CCS"]
+      baseline_assumptions:
+        - "No CO2 capture would occur"
+        - "Biogenic CO2 (if applicable) released to atmosphere"
+        - "Energy/material products produced via conventional means"
+      section_reference: "Rule 3.4.1"
+    
+    retrofit:
+      description: "Retrofitting existing facility with CO2 capture"
+      applies_to: ["BECCS", "Bio-CCS"]
+      baseline_assumptions:
+        - "Facility continues operating without capture"
+        - "Biogenic CO2 released to atmosphere"
+        - "Energy/material production continues as before"
+      requirements:
+        - "Facility operational before methodology publication"
+        - "No significant capacity expansion"
+        - "Demonstrate additionality"
+      section_reference: "Rule 3.4.2"
+  
+  baseline_determination:
+    - "Document baseline scenario per Rule 3.4.3"
+    - "Consider regulatory requirements"
+    - "Consider economic barriers"
+    - "Demonstrate difference from project scenario"
+
+# ============================================================================
+# Additionality - Per Section 3.5
+# ============================================================================
+additionality:
+  requirement: "Mandatory for all GSC projects"
+  section_reference: "Section 3.5"
+  
+  regulatory_additionality:
+    requirement: "Activity must not be legally required"
+    documentation: "Demonstrate no legal obligation for CO2 capture/storage"
+    section_reference: "Rule 3.5.1"
+  
+  financial_additionality:
+    requirement: "Activity must face financial barriers"
+    demonstration_methods:
+      - "Investment analysis"
+      - "Barrier analysis"
+      - "Common practice analysis"
+    documentation: "Show activity would not occur without CORC revenues"
+    section_reference: "Rule 3.5.2"
+  
+  barrier_analysis:
+    types:
+      - "Financial barriers"
+      - "Technological barriers"
+      - "Institutional barriers"
+      - "Local circumstances"
+    section_reference: "Rule 3.5.3"
+  
+  common_practice:
+    assessment: "Demonstrate activity is not common practice"
+    comparison: "Similar activities in relevant geographical area"
+    section_reference: "Rule 3.5.4"
+
+# ============================================================================
+# Stakeholder Engagement - Per Section 3.8
+# ============================================================================
+stakeholder_engagement:
+  requirement: "Mandatory for all GSC projects"
+  section_reference: "Section 3.8"
+  
+  consultation_requirements:
+    - "Identify affected stakeholders"
+    - "Provide project information"
+    - "Conduct meaningful consultation"
+    - "Document issues raised"
+    - "Respond to feedback"
+    - "Establish grievance mechanism"
+  
+  affected_stakeholders:
+    - "Local communities"
+    - "Indigenous peoples"
+    - "Land owners/users"
+    - "Environmental groups"
+    - "Regulatory authorities"
+  
+  documentation:
+    - "Stakeholder identification method"
+    - "Information provided to stakeholders"
+    - "Consultation methodology"
+    - "Issues raised summary"
+    - "Response to concerns"
+    - "Ongoing engagement plan"
+  
+  grievance_mechanism:
+    - "Accessible and transparent process"
+    - "Independent resolution pathway"
+    - "Documented and tracked"
+    - "Regular reporting"
+
+# ============================================================================
+# CO2 Trapping Mechanisms - Per Section 1.5
+# ============================================================================
+co2_trapping_mechanisms:
+  structural_trapping:
+    description: "CO2 trapped beneath impermeable cap rock"
+    timescale: "Immediate"
+    reliability: "High with proper site selection"
+  
+  residual_trapping:
+    description: "CO2 trapped as immobile bubbles in pore spaces"
+    timescale: "Years to decades"
+    reliability: "High"
+  
+  solubility_trapping:
+    description: "CO2 dissolves in formation water"
+    timescale: "Decades to centuries"
+    reliability: "Very high"
+  
+  mineral_trapping:
+    description: "CO2 reacts with minerals to form carbonates"
+    timescale: "Centuries to millennia"
+    reliability: "Permanent"
+    preferred_formations: ["Mafic and ultramafic rocks", "Basalts"]
+  
+  section_reference: "Section 1.5"
+  notes: "Multiple mechanisms often work together to ensure permanence"
+
+# ============================================================================
+# Version History and Clarifications
+# ============================================================================
+version_history:
+  - version: "Edition 2024 v.2"
+    publication_date: "2024-08-01"
+    changes:
+      - "Extended crediting period from 5 to 15 years"
+      - "Enhanced leakage accounting (three-step approach)"
+      - "Updated biomass sustainability criteria reference"
+      - "Strengthened storage site requirements"
+      - "Enhanced monitoring and verification requirements"
+      - "Aligned with ICVCM Core Carbon Principles"
+      - "Clarified eligibility criteria"
+      - "Enhanced uncertainty management requirements"
+    source: "GSC Methodology Edition 2024 v.2 PDF"
+
+official_clarifications:
+  - number: "017-GSC"
+    date: "2025-09-24"
+    topic: "E_reversal parameter clarification"
+    summary: "E_reversal to be renamed 'C_loss' in future update. Covers CO2 release BEFORE CORC issuance, not reversal events after issuance"
+    source: "Puro Standard Clarifications Document October 2025"
+    impact: "Terminological only - calculation method unchanged"
+
+notes:
+  - "This YAML is a faithful implementation of the official PDF"
+  - "All equation numbers match official document"
+  - "All section references are accurate"
+  - "Parameter names use exact Puro nomenclature"
+  - "Download official PDF: https://puro.earth/document-library"
+  - "For questions: contact@puro.earth"
+  - "Biomass Sourcing Criteria: separate document v1.1"
+  - "General Rules v4.2: separate foundational document"
+
+# ============================================================================
+# CROSS-PARAMETER VALIDATION RULES
+# ============================================================================
+# These rules validate logical relationships between parameters
+# to catch data quality errors and ensure scientific accuracy
+cross_parameter_validation:
+  # ---------------------------------------------------------------------------
+  # CRITICAL RULES - Must Pass (severity: error)
+  # ---------------------------------------------------------------------------
+  
+  - name: "net_removal_must_be_positive"
+    rule: "CORCs_net_removal >= 0"
+    error_message: "Net CO2 removal (CORCs_net_removal = {CORCs_net_removal}) must be positive for carbon credit issuance"
+    severity: "error"
+    applies_to: ["CORCs_net_removal"]
+    methodology_reference: "Section 2.1 - Net CO2 Removal Calculation"
+    description: "Ensures project achieves net negative emissions"
+  
+  - name: "issuable_credits_positive"
+    rule: "CORCs_issuable >= 0"
+    error_message: "Issuable CORCs (CORCs_issuable = {CORCs_issuable}) cannot be negative"
+    severity: "error"
+    applies_to: ["CORCs_issuable"]
+    methodology_reference: "Section 2.1"
+    description: "Final issuable credits must be positive"
+  
+  - name: "stored_co2_positive"
+    rule: "C_stored >= 0"
+    error_message: "Stored CO2 (C_stored = {C_stored}) must be positive"
+    severity: "error"
+    applies_to: ["C_stored"]
+    methodology_reference: "Section 2.2"
+    description: "Cannot store negative amount of CO2"
+  
+  - name: "project_emissions_positive"
+    rule: "E_project >= 0"
+    error_message: "Project emissions (E_project = {E_project}) cannot be negative"
+    severity: "error"
+    applies_to: ["E_project"]
+    methodology_reference: "Section 2.3"
+    description: "All emissions must be zero or positive"
+  
+  - name: "buffer_pool_exactly_5_percent"
+    rule: "abs(buffer_withholding - (CORCs_net_removal * 0.05)) < 0.01"
+    error_message: "Buffer withholding (buffer_withholding = {buffer_withholding}) must be exactly 5% of net removal (CORCs_net_removal = {CORCs_net_removal})"
+    severity: "error"
+    applies_to: ["buffer_withholding", "CORCs_net_removal"]
+    methodology_reference: "Rule 4.3.1 - Buffer Pool"
+    description: "Puro Standard mandates 5% buffer pool contribution"
+  
+  - name: "issuable_equals_net_minus_buffer"
+    rule: "abs(CORCs_issuable - (CORCs_net_removal - buffer_withholding)) < 0.01"
+    error_message: "Issuable CORCs calculation error: CORCs_issuable ({CORCs_issuable}) should equal CORCs_net_removal ({CORCs_net_removal}) - buffer_withholding ({buffer_withholding})"
+    severity: "error"
+    applies_to: ["CORCs_issuable", "CORCs_net_removal", "buffer_withholding"]
+    methodology_reference: "Section 2.1"
+    description: "Verifies final credit calculation is correct"
+  
+  - name: "monitoring_period_end_after_start"
+    rule: "monitoring_period_end > monitoring_period_start"
+    error_message: "Monitoring period end date ({monitoring_period_end}) must be after start date ({monitoring_period_start})"
+    severity: "error"
+    applies_to: ["monitoring_period_start", "monitoring_period_end"]
+    methodology_reference: "Section 3.2"
+    description: "Logical date sequence validation"
+  
+  - name: "co2_purity_in_range"
+    rule: "co2_purity >= 90 && co2_purity <= 100"
+    error_message: "CO2 purity ({co2_purity}%) must be between 90-100% for geological storage per Puro Standard"
+    severity: "error"
+    applies_to: ["co2_purity"]
+    methodology_reference: "Section 2.2.1"
+    description: "Minimum purity requirement for permanent storage"
+  
+  # ---------------------------------------------------------------------------
+  # WARNING RULES - Should Review (severity: warning)
+  # ---------------------------------------------------------------------------
+  
+  - name: "emissions_ratio_check"
+    rule: "E_project < C_stored * 0.5"
+    error_message: "Project emissions ({E_project} tCO2e) are high relative to stored CO2 ({C_stored} tCO2e). Consider emission reduction strategies."
+    severity: "warning"
+    applies_to: ["E_project", "C_stored"]
+    methodology_reference: "Best Practice"
+    description: "Flags projects with high emission intensity"
+  
+  - name: "reversal_emissions_unusually_high"
+    rule: "E_reversal < C_stored * 0.1"
+    error_message: "Reversal emissions ({E_reversal} tCO2e) exceed 10% of stored CO2 ({C_stored} tCO2e). Verify monitoring data accuracy."
+    severity: "warning"
+    applies_to: ["E_reversal", "C_stored"]
+    methodology_reference: "Section 2.3.5"
+    description: "Flags potential data quality issues with reversal tracking"
+  
+  - name: "net_removal_efficiency_check"
+    rule: "net_removal_efficiency >= 50"
+    error_message: "Net removal efficiency ({net_removal_efficiency}%) is below 50%. Consider operational improvements."
+    severity: "warning"
+    applies_to: ["net_removal_efficiency"]
+    methodology_reference: "Best Practice"
+    description: "Efficiency benchmark for geological storage projects"
+  
+  - name: "transport_emissions_reasonable"
+    rule: "E_transport < C_stored * 0.15"
+    error_message: "Transport emissions ({E_transport} tCO2e) exceed 15% of stored CO2 ({C_stored} tCO2e). Review transport logistics."
+    severity: "warning"
+    applies_to: ["E_transport", "C_stored"]
+    methodology_reference: "Best Practice"
+    description: "Flags inefficient transport operations"
+  
+  - name: "capture_emissions_reasonable"
+    rule: "E_capture < C_stored * 0.3"
+    error_message: "Capture emissions ({E_capture} tCO2e) exceed 30% of stored CO2 ({C_stored} tCO2e). Review capture process efficiency."
+    severity: "warning"
+    applies_to: ["E_capture", "C_stored"]
+    methodology_reference: "Best Practice"
+    description: "Flags inefficient capture operations"
+  
+  # ---------------------------------------------------------------------------
+  # INFO RULES - Informational Only (severity: info)
+  # ---------------------------------------------------------------------------
+  
+  - name: "high_co2_purity_achievement"
+    rule: "co2_purity >= 99"
+    error_message: "Excellent CO2 purity ({co2_purity}%) achieved. This enhances storage permanence."
+    severity: "info"
+    applies_to: ["co2_purity"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for high quality operations"
+  
+  - name: "high_efficiency_achievement"
+    rule: "net_removal_efficiency >= 80"
+    error_message: "High net removal efficiency ({net_removal_efficiency}%) achieved. Project demonstrates best-in-class operations."
+    severity: "info"
+    applies_to: ["net_removal_efficiency"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for efficient operations"

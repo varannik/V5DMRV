@@ -1,0 +1,115 @@
+.Testimonials {
+  /* background: linear-gradient(to bottom, #fff, #fdfaf9); */
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 50px;
+  overflow: visible;
+
+  .landing_Header {
+    text-align: center;
+    margin-bottom: 70px;
+
+    p {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-secondary-opc80);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--color-secondary);
+      line-height: 56px;
+      max-width: 700px;
+      margin: auto;
+    }
+  }
+
+  .cardsContainer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 24px;
+    scrollbar-width: none !important;
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      width: 450px !important;
+      height: 170px;
+      margin-right: 24px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      .text {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        h4 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: #222;
+        }
+
+        span {
+          font-size: 14px;
+          color: #666;
+        }
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
+    }
+  }
+
+  .centerObj {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 1351px;
+    border-radius: 250px;
+    height: 370px;
+    background-color: var(--color-primary);
+    z-index: 0;
+    filter: blur(140px);
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 780px) {
+  .Testimonials {
+    padding-top: 0px;
+    .landing_Header {
+      .content {
+        margin-top: 0px;
+      }
+
+      p {
+        font-size: 16px;
+      }
+      h2 {
+        font-size: 28px;
+        line-height: 36px;
+      }
+    }
+  }
+}

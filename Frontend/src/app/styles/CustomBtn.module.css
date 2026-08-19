@@ -1,0 +1,125 @@
+.base {
+  height: 56px !important;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 12px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+  position: relative;
+  overflow: hidden;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px;
+  padding: 0 32px !important;
+
+  /* Primary - Modern Orange Glassy Button */
+  &.primary {
+    background: linear-gradient(135deg, rgba(255, 145, 77, 0.95) 0%, rgba(255, 176, 124, 0.9) 100%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 24px rgba(255, 145, 77, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+
+    /* Shimmer effect */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover::before {
+      left: 100%;
+    }
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(255, 176, 124, 1) 0%, rgba(255, 145, 77, 0.95) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 32px rgba(255, 145, 77, 0.45),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+      color: #fff !important;
+    }
+
+    &:active {
+      transform: translateY(0) !important;
+      box-shadow: 0 4px 16px rgba(255, 145, 77, 0.35),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+  }
+
+  /* Outlined - Modern White/Orange Glassy Button */
+  &.outlined {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 249, 245, 0.9) 100%) !important;
+    border: 2px solid rgba(255, 145, 77, 0.5) !important;
+    color: #ff7a1a !important;
+    box-shadow: 0 4px 16px rgba(255, 145, 77, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+
+    /* Shimmer effect */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 145, 77, 0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    &:hover::before {
+      left: 100%;
+    }
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(255, 145, 77, 0.95) 0%, rgba(255, 176, 124, 0.9) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      color: white !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 6px 24px rgba(255, 145, 77, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+
+    &:active {
+      transform: translateY(0) !important;
+      box-shadow: 0 3px 12px rgba(255, 145, 77, 0.3),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+  }
+
+  :global(.ant-btn-icon) {
+    font-size: 20px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &:hover :global(.ant-btn-icon) {
+    transform: scale(1.1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .base {
+    height: 50px !important;
+    font-size: 14px;
+    padding: 0 24px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .base {
+    height: 48px !important;
+    font-size: 13px;
+    padding: 0 20px !important;
+  }
+}

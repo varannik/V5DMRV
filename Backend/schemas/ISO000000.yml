@@ -1,0 +1,1435 @@
+# ============================================================================
+# Isometric Methodology - In-Situ Mineralization Carbon Removal
+# Version: 1.0 - 100% YAML-Driven (No Hardcoded Fallbacks)
+# ============================================================================
+
+methodology:
+  code: "ISO000000"
+  name: "In-Situ Mineralization Carbon Removal (DAC and Biogenic)"
+  version: "2024"
+  standard: "Isometric"
+  category: "Mineralization"
+  subcategories: ["DAC", "Biogenic"]
+  description: "This methodology provides procedures for quantifying CO2 removal through direct air capture or biogenic sources with permanent in-situ mineralization storage. Covers both DAC and biogenic methods with geological storage via mineralization."
+  edition: "2024"
+  crediting_period: 15
+
+# ============================================================================
+# Constants
+# ============================================================================
+constants:
+  conversion_factor:
+    value: 0.001
+    description: "Convert kg to tonnes"
+    unit: "dimensionless"
+
+# ============================================================================
+# Format Patterns (Removes Hardcoded Regex)
+# ============================================================================
+format_patterns:
+  alphanumeric:
+    regex: "^[a-zA-Z0-9]+$"
+    description: "Letters and numbers only"
+  alphanumeric_with_spaces:
+    regex: "^[a-zA-Z0-9\\s]+$"
+    description: "Letters, numbers, and spaces"
+  alphanumeric_with_hyphens:
+    regex: "^[a-zA-Z0-9-]+$"
+    description: "Letters, numbers, and hyphens"
+  email:
+    regex: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    description: "Valid email address"
+  url:
+    regex: "^https?:\\/\\/.+"
+    description: "Valid URL starting with http:// or https://"
+  uuid:
+    regex: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    description: "UUID v4 format"
+    case_insensitive: true
+
+# ============================================================================
+# Parameter Aliases (Flexible Cross-Referencing)
+# ============================================================================
+parameter_aliases:
+  gross_removal:
+    primary: "co2_removed"
+    aliases:
+      - "CO2e_Removal"
+      - "co2_captured"
+      - "gross_capture"
+      - "gross_removal"
+  net_removal:
+    primary: "net_co2_removal"
+    aliases:
+      - "NCR"
+      - "net_capture"
+      - "net_removal"
+  stored_co2:
+    primary: "co2_stored"
+    aliases:
+      - "stored_co2"
+      - "mineralized_co2"
+      - "CO2e_Stored"
+
+# ============================================================================
+# Calculation Configuration
+# ============================================================================
+calculation_configuration:
+  primary_result_step: "net_co2_removal"
+  summary_fields:
+    - "net_co2_removal"
+    - "co2_removed"
+    - "co2_stored"
+    - "total_emissions"
+    - "net_removal_efficiency"
+  result_aggregation: "sum"
+  time_series_output: true
+
+# ============================================================================
+# Processing Configuration
+# ============================================================================
+processing_configuration:
+  measurement_aggregation:
+    default_bucket_size: "hour"
+    allowed_bucket_sizes: ["second", "minute", "hour", "day"]
+    duplicate_handling: "latest"
+    min_measurements_per_bucket: 1
+    allow_partial_buckets: true
+  calculation_mode: "sequential"
+  error_handling: "continue"
+  allowed_error_strategies: ["stop", "skip", "continue"]
+
+# ============================================================================
+# Validation Configuration
+# ============================================================================
+validation_configuration:
+  critical_categories:
+    - fluid_data
+    - energy_emissions
+    - mineralization_data
+  non_critical_categories:
+    - administrative_data
+    - quality_control
+    - infrastructure_data
+  strict_mode: false
+  fail_on_warnings: false
+  required_data_completeness: 0.95
+
+# ============================================================================
+# Formula Configuration
+# ============================================================================
+formula_configuration:
+  math_functions:
+    - sin
+    - cos
+    - tan
+    - log
+    - sqrt
+    - abs
+    - min
+    - max
+    - pow
+    - exp
+    - floor
+    - ceil
+    - round
+  exclude_from_dependency_extraction:
+    - conversion_factor
+
+# ============================================================================
+# Project Requirements
+# ============================================================================
+project_requirements:
+  project_types: ["Carbon Capture", "DAC", "Biogenic", "Mineralization"]
+  minimum_capacity: 100
+  maximum_capacity: 1000000
+  minimum_duration: 10
+  maximum_duration: 100
+  crediting_period: 15
+  geographic_scope: ["Global"]
+  storage_requirements: ["in_situ_mineralization", "permanent_storage"]
+  minimum_storage_permanence: 10000
+  eligible_capture_sources:
+    - "atmospheric_air"
+    - "biogenic_sources"
+  ineligible_capture_sources:
+    - "fossil_fuel_combustion"
+    - "industrial_process_emissions_non_biogenic"
+
+# ============================================================================
+# Required Data
+# ============================================================================
+required_data:
+  fluid_data:
+    - parameter: "m_fluid"
+      description: "Mass flow rate of CO2-containing fluid"
+      unit: "kg/hr"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "fluid_data"
+      validation:
+        required: true
+        min_value: 10
+        max_value: 500000
+        optimal_range: [100, 100000]
+        accuracy_requirement: "±2%"
+      measurement_methods: ["mass_flow_meters", "coriolis_meters"]
+      calibration_frequency: "quarterly"
+      
+    - parameter: "C_mean_inj"
+      description: "Mean CO2 concentration in injection stream"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "fluid_data"
+      validation:
+        required: true
+        min_value: 0.0001
+        max_value: 1.0
+        typical_range: [0.01, 0.99]
+        accuracy_requirement: "±1%"
+      measurement_methods: ["gas_chromatography", "infrared_spectroscopy"]
+      calibration_frequency: "monthly"
+
+    - parameter: "V_inj"
+      description: "Volumetric flow rate of injection"
+      unit: "m3/hr"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "fluid_data"
+      validation:
+        required: false
+        min_value: 0.1
+        max_value: 100000
+        accuracy_requirement: "±2%"
+      measurement_methods: ["volumetric_flow_meters"]
+      calibration_frequency: "quarterly"
+
+    - parameter: "rho_inj"
+      description: "Density of injection fluid"
+      unit: "kg/m3"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "fluid_data"
+      validation:
+        required: false
+        min_value: 0.1
+        max_value: 2000
+        typical_range: [500, 1500]
+        accuracy_requirement: "±1%"
+      measurement_methods: ["density_meters"]
+      calibration_frequency: "quarterly"
+
+    - parameter: "measurement_type"
+      description: "Type of measurement used (mass or volumetric)"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "fluid_data"
+      validation:
+        required: true
+        categories: ["mass", "volumetric"]
+
+    - parameter: "co2_source_type"
+      description: "Source type of CO2 (DAC or Biogenic)"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "fluid_data"
+      validation:
+        required: true
+        categories: ["DAC", "Biogenic"]
+      
+    - parameter: "biomass_type"
+      description: "Type of biomass source (if biogenic)"
+      unit: "text"
+      data_type: "text"
+      frequency: "constant"
+      category: "fluid_data"
+      validation:
+        required: false
+        min_length: 2
+        max_length: 200
+        format: "alphanumeric_with_spaces"
+        
+  energy_emissions:
+    - parameter: "E_released"
+      description: "Total CO2 emissions released during capture process"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "energy_emissions"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        accuracy_requirement: "±5%"
+        default_value: 0
+      measurement_methods: ["emission_monitoring_system", "calculation_based"]
+      activity_types:
+        - name: "direct_release_measured"
+          description: "Direct measurement of release events"
+          input_fields:
+            - {name: "measured_release_tonnes", label: "Measured Release", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "measured_release_tonnes"
+          calculation_unit: "tCO2e"
+        - name: "venting_events"
+          description: "Calculated from venting events"
+          input_fields:
+            - {name: "num_events", label: "Number of Events", unit: "events", data_type: "numeric", required: true}
+            - {name: "co2_per_event_kg", label: "CO2 per Event", unit: "kg", data_type: "numeric", required: true}
+          calculation_formula: "(num_events * co2_per_event_kg) / 1000"
+          calculation_unit: "tCO2e"
+      
+    - parameter: "CO2e_Energy"
+      description: "Emissions from energy consumption during capture"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "energy_emissions"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 50000
+        typical_range: [10, 10000]
+        accuracy_requirement: "±3%"
+        default_value: 0
+      measurement_methods: ["energy_meters", "emission_factors"]
+      activity_types:
+        - name: "electricity_grid"
+          input_fields:
+            - {name: "kwh", label: "Electricity", unit: "kWh", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/kWh", data_type: "numeric", required: true, emission_factor_key: "electricity.grid_factor"}
+          calculation_formula: "(kwh * ef) / 1000"
+        - name: "natural_gas"
+          input_fields:
+            - {name: "kg_gas", label: "Natural Gas", unit: "kg", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/kg", data_type: "numeric", required: true, emission_factor_key: "fuel.natural_gas"}
+          calculation_formula: "(kg_gas * ef) / 1000"
+        - name: "diesel_fuel"
+          input_fields:
+            - {name: "liters", label: "Diesel", unit: "liters", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/liter", data_type: "numeric", required: true, emission_factor_key: "fuel.diesel"}
+          calculation_formula: "(liters * ef) / 1000"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+      
+    - parameter: "CO2e_Transportation"
+      description: "Emissions from CO2 transport to storage/injection site"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "monthly"
+      category: "energy_emissions"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 10000
+        accuracy_requirement: "±5%"
+        default_value: 0
+      measurement_methods: ["transport_tracking", "emission_factors"]
+      activity_types:
+        - name: "road_transport"
+          input_fields:
+            - {name: "trips", label: "Trips", unit: "trips", data_type: "numeric", required: true}
+            - {name: "km", label: "Distance", unit: "km", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/km", data_type: "numeric", required: true, emission_factor_key: "transport.road_diesel_truck_40t"}
+          calculation_formula: "(trips * km * ef) / 1000"
+        - name: "pipeline"
+          input_fields:
+            - {name: "km", label: "Distance", unit: "km", data_type: "numeric", required: true}
+            - {name: "tonnes", label: "CO2 Mass", unit: "tonnes", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/t/km", data_type: "numeric", required: true, emission_factor_key: "transport.pipeline_co2_desert"}
+          calculation_formula: "(km * tonnes * ef) / 1000"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+      
+    - parameter: "CO2e_Embodied"
+      description: "Embodied emissions from equipment and infrastructure"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "annual"
+      category: "energy_emissions"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        amortization_period: 20
+        accuracy_requirement: "±10%"
+        default_value: 0
+      calculation_method: "lifecycle_assessment"
+      activity_types:
+        - name: "steel"
+          input_fields:
+            - {name: "tonnes", label: "Steel", unit: "tonnes", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/tonne", data_type: "numeric", required: true, emission_factor_key: "material.steel"}
+            - {name: "years", label: "Amortization", unit: "years", data_type: "numeric", required: true, default_value: 20}
+          calculation_formula: "((tonnes * ef) / 1000) / years"
+        - name: "cement"
+          input_fields:
+            - {name: "tonnes", label: "Cement", unit: "tonnes", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/tonne", data_type: "numeric", required: true, emission_factor_key: "material.cement"}
+            - {name: "years", label: "Amortization", unit: "years", data_type: "numeric", required: true, default_value: 20}
+          calculation_formula: "((tonnes * ef) / 1000) / years"
+        - name: "concrete"
+          input_fields:
+            - {name: "m3", label: "Concrete", unit: "m³", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/m³", data_type: "numeric", required: true, emission_factor_key: "material.concrete"}
+            - {name: "years", label: "Amortization", unit: "years", data_type: "numeric", required: true, default_value: 20}
+          calculation_formula: "((m3 * ef) / 1000) / years"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+      
+    - parameter: "CO2e_Misc"
+      description: "Miscellaneous emissions (maintenance, operations)"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "monthly"
+      category: "energy_emissions"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 5000
+        accuracy_requirement: "±5%"
+        default_value: 0
+      measurement_methods: ["activity_tracking", "emission_factors"]
+      activity_types:
+        - name: "maintenance_activities"
+          input_fields:
+            - {name: "activities", label: "Number of Activities", unit: "count", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor per Activity", unit: "kgCO2e/activity", data_type: "numeric", required: true, default_value: 50}
+          calculation_formula: "(activities * ef) / 1000"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+      
+    - parameter: "CO2e_Leakage"
+      description: "Emissions from leakage sources (activity shifting, market leakage)"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "quarterly"
+      category: "energy_emissions"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 5000
+        accuracy_requirement: "±5%"
+        default_value: 0
+      leakage_types:
+        - "activity_shifting_leakage"
+        - "market_leakage"
+        - "negative_ecological_leakage"
+      activity_types:
+        - name: "storage_leakage"
+          input_fields:
+            - {name: "flux_rate", label: "Flux Rate", unit: "tCO2e/day", data_type: "numeric", required: true}
+            - {name: "days", label: "Duration", unit: "days", data_type: "numeric", required: true}
+          calculation_formula: "flux_rate * days"
+        - name: "pipeline_leakage"
+          input_fields:
+            - {name: "km", label: "Pipeline Length", unit: "km", data_type: "numeric", required: true}
+            - {name: "tonnes", label: "CO2 Transported", unit: "tonnes", data_type: "numeric", required: true}
+            - {name: "leak_rate", label: "Leak Rate", unit: "percent", data_type: "numeric", required: true, default_value: 0.1}
+          calculation_formula: "(tonnes * leak_rate) / 100"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+
+    - parameter: "CO2e_Replacement"
+      description: "Emissions from replacement of equipment/materials (if biogenic)"
+      unit: "tCO2e"
+      data_type: "numeric"
+      frequency: "annual"
+      category: "energy_emissions"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 10000
+        accuracy_requirement: "±10%"
+        default_value: 0
+      activity_types:
+        - name: "equipment_replacement"
+          input_fields:
+            - {name: "kg", label: "Equipment Mass", unit: "kg", data_type: "numeric", required: true}
+            - {name: "ef", label: "Emission Factor", unit: "kgCO2e/kg", data_type: "numeric", required: true, default_value: 5}
+          calculation_formula: "(kg * ef) / 1000"
+        - name: "direct_total"
+          input_fields:
+            - {name: "total", label: "Total", unit: "tCO2e", data_type: "numeric", required: true}
+          calculation_formula: "total"
+
+  mineralization_data:
+    - parameter: "facility_type"
+      description: "Type of facility (intensive or non-intensive)"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "mineralization_data"
+      validation:
+        required: true
+        categories: ["intensive", "non-intensive"]
+
+    - parameter: "electricity_source"
+      description: "Source of electricity for operations"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "mineralization_data"
+      validation:
+        required: true
+        categories: ["low_carbon", "grid", "renewable"]
+
+    - parameter: "f_grid"
+      description: "Grid emission factor for electricity"
+      unit: "kgCO2e/kWh"
+      data_type: "numeric"
+      frequency: "annual"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 2
+        typical_range: [0.1, 0.8]
+        accuracy_requirement: "±5%"
+        default_value: 0.5
+
+    - parameter: "E_i"
+      description: "Electricity consumption (intensive facility)"
+      unit: "kWh"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 1000000
+        accuracy_requirement: "±3%"
+
+    - parameter: "f_e_i"
+      description: "Emission factor for electricity (intensive)"
+      unit: "kgCO2e/kWh"
+      data_type: "numeric"
+      frequency: "annual"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 2
+        default_value: 0.5
+
+    - parameter: "G_p_i"
+      description: "GWP factor for fuel (intensive)"
+      unit: "kgCO2e/unit"
+      data_type: "numeric"
+      frequency: "constant"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 10
+        default_value: 1
+
+    - parameter: "m_fuel"
+      description: "Mass of fuel consumed (intensive)"
+      unit: "kg"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 100000
+
+    - parameter: "C_HCl"
+      description: "Concentration of HCl used"
+      unit: "fraction"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 1
+        typical_range: [0.01, 0.5]
+
+    - parameter: "GWP_GHG"
+      description: "Global Warming Potential of greenhouse gas"
+      unit: "kgCO2e/kg"
+      data_type: "numeric"
+      frequency: "constant"
+      category: "mineralization_data"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 30000
+        default_value: 1
+
+  infrastructure_data:
+    - parameter: "new_transport_infra"
+      description: "Indicator for new transport infrastructure constructed"
+      unit: "boolean"
+      data_type: "boolean"
+      frequency: "constant"
+      category: "infrastructure_data"
+      validation:
+        categories: [true, false]
+        required: false
+        default_value: false
+        
+    - parameter: "mineralization_site_type"
+      description: "Type of mineralization site"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "infrastructure_data"
+      validation:
+        categories: ["basalt", "peridotite", "serpentinite", "ultramafic", "other"]
+        required: true
+
+  quality_control:
+    - parameter: "measurement_error"
+      description: "Estimated measurement uncertainty"
+      unit: "percent"
+      data_type: "numeric"
+      frequency: "calculated"
+      category: "quality_control"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 10
+        acceptable_threshold: 5
+        optimal_range: [1, 3]
+        
+    - parameter: "measurement_frequency"
+      description: "Frequency of measurements"
+      unit: "text"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "quality_control"
+      validation:
+        categories: ["continuous", "hourly", "daily", "weekly", "monthly"]
+        required: false
+
+    - parameter: "co2_purity"
+      description: "CO2 purity percentage at injection point"
+      unit: "percent"
+      data_type: "numeric"
+      frequency: "continuous"
+      category: "quality_control"
+      validation:
+        required: false
+        min_value: 0
+        max_value: 100
+        default_value: 95
+        typical_range: [90, 100]
+
+    - parameter: "monitoring_period_start"
+      description: "Start date of the monitoring period"
+      unit: "date"
+      data_type: "date"
+      frequency: "constant"
+      category: "quality_control"
+      validation:
+        required: false
+        default_value: ""
+
+    - parameter: "monitoring_period_end"
+      description: "End date of the monitoring period"
+      unit: "date"
+      data_type: "date"
+      frequency: "constant"
+      category: "quality_control"
+      validation:
+        required: false
+        default_value: ""
+
+  # Monitored inputs required by Isometric removal templates (feedstock, transport, sampling, staff travel)
+  # default_value fields contain realistic pilot-project test data for end-to-end testing
+  removal_template_monitored_inputs:
+    - parameter: "mass_feedstock"
+      description: "Mass of feedstock handled/processed"
+      unit: "tonne"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0.1
+        max_value: 1000000
+        default_value: 1200
+
+    - parameter: "electricity_use"
+      description: "Total electricity used for feedstock drying/handling"
+      unit: "kWh"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000000
+        default_value: 85000
+
+    - parameter: "distance"
+      description: "Distance traveled for transport legs (truck/loader/staff/sample transport)"
+      unit: "km"
+      data_type: "numeric"
+      frequency: "per_trip"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        default_value: 350
+
+    - parameter: "mass"
+      description: "Mass of load for transport legs / sampling consumables"
+      unit: "tonne"
+      data_type: "numeric"
+      frequency: "per_trip"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1000000
+        default_value: 800
+
+    - parameter: "feedstock_mass"
+      description: "Mass of feedstock transported by loader/other equipment"
+      unit: "tonne"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1000000
+        default_value: 1200
+
+    - parameter: "volume_of_fuel"
+      description: "Fuel volume for diesel usage (spreading/tilling)"
+      unit: "liter"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 10000000
+        default_value: 450
+
+    - parameter: "volume_material_per_mass"
+      description: "Fuel efficiency (volume per mass of feedstock) for loaders/handling equipment"
+      unit: "m3_per_tonne"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 1000
+        default_value: 0.75
+
+    - parameter: "sample_transport_distance"
+      description: "Distance from site to laboratory for sample transport"
+      unit: "km"
+      data_type: "numeric"
+      frequency: "per_trip"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        default_value: 120
+
+    - parameter: "sampling_consumables_mass"
+      description: "Total mass of sampling consumables"
+      unit: "tonne"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        default_value: 0.5
+
+    - parameter: "lab_electricity_use"
+      description: "Electricity used for laboratory analysis"
+      unit: "kWh"
+      data_type: "numeric"
+      frequency: "batch"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 10000000
+        default_value: 2500
+
+    - parameter: "staff_travel_distance"
+      description: "Total distance traveled by staff for project operations"
+      unit: "km"
+      data_type: "numeric"
+      frequency: "per_period"
+      category: "removal_template"
+      validation:
+        required: true
+        min_value: 0
+        max_value: 100000
+        default_value: 600
+
+  administrative_data:
+    - parameter: "permit_number"
+      description: "Official permit number for mineralization operations"
+      unit: "text"
+      data_type: "text"
+      frequency: "constant"
+      category: "administrative_data"
+      validation:
+        required: true
+        format: "alphanumeric"
+        min_length: 5
+        max_length: 50
+        unique: true
+        
+    - parameter: "site_description"
+      description: "Detailed description of mineralization site"
+      unit: "text"
+      data_type: "text"
+      frequency: "constant"
+      category: "administrative_data"
+      validation:
+        required: true
+        min_length: 100
+        max_length: 10000
+        required_elements: 
+          - "location_coordinates"
+          - "geological_formation_type"
+          - "mineralization_capacity"
+          - "reactivity_characteristics"
+
+    # Compliance Parameters (shared with Puro for cross-methodology support)
+    - parameter: "storage_permit_number"
+      description: "Official regulatory permit number for geological storage operations"
+      unit: "text"
+      data_type: "text"
+      frequency: "constant"
+      category: "administrative_data"
+      validation:
+        required: false
+        format: "alphanumeric"
+        min_length: 5
+        max_length: 100
+      section_reference: "ICR Storage Requirements"
+      notes: "Permit documentation for storage site operations"
+
+    - parameter: "storage_type"
+      description: "Type of geological storage formation for mineralization"
+      unit: "categorical"
+      data_type: "categorical"
+      frequency: "constant"
+      category: "administrative_data"
+      validation:
+        categories:
+          - "mafic_ultramafic_formation"
+          - "mineral_carbonation"
+          - "basalt_formation"
+          - "peridotite_formation"
+          - "serpentinite_formation"
+          - "other_reactive_formation"
+        required: false
+      section_reference: "ICR Site Requirements"
+      notes: "Mineralization site geological formation type"
+
+    - parameter: "storage_monitoring_system_operational"
+      description: "Status of continuous monitoring system for storage site"
+      unit: "boolean"
+      data_type: "boolean"
+      frequency: "continuous"
+      category: "administrative_data"
+      validation:
+        categories: [true, false]
+        required: false
+      section_reference: "ICR Section 6 - Monitoring"
+      notes: "Indicates if storage site monitoring systems are active and operational"
+
+# ============================================================================
+# Calculation Equations
+# ============================================================================
+calculation_equations:
+  # Step 1: CO2 Removal Calculation
+  - name: "co2_removed"
+    formula: "m_fluid * C_mean_inj"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "Calculate total CO2 removed from atmosphere (DAC) or biogenic source. Backend converts m_fluid from kg to tonnes automatically."
+    apply_buffer: false
+    parameters:
+      m_fluid: "TOTAL mass of fluid (auto-converted to tonnes by backend from kg)"
+      C_mean_inj: "Mean CO2 concentration (fraction, 0-1)"
+    validation:
+      min_value: 0
+      max_value: 1000000
+    conditional_logic:
+      - condition: "measurement_type == 'volumetric'"
+        alternative_formula: "V_inj * rho_inj * C_mean_inj * conversion_factor"
+    priority: 1
+    notes: "For DMRV accuracy: Backend calculates m_fluid as (avg_flow_rate × monitoring_hours) and stores total in kg. Formula engine auto-converts kg→tonnes before evaluation."
+
+  # Step 2: CO2 Stored (equals removed for mineralization)
+  - name: "co2_stored"
+    formula: "co2_removed"
+    unit: "tCO2"
+    output_type: "mass"
+    description: "CO2 permanently stored via mineralization"
+    apply_buffer: false
+    validation:
+      min_value: 0
+
+  # Step 4: Total Emissions Calculation
+  - name: "total_emissions"
+    formula: "CO2e_Energy + CO2e_Transportation + CO2e_Embodied + CO2e_Misc + CO2e_Leakage"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Sum of all lifecycle emissions"
+    apply_buffer: false
+    validation:
+      min_value: 0
+      max_value: 100000
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        alternative_formula: "CO2e_Energy + CO2e_Transportation + CO2e_Embodied + CO2e_Misc + CO2e_Leakage + CO2e_Replacement"
+
+  # Step 5: Intensive Facility Electricity Emissions
+  - name: "CO2e_Electricity_Intensive"
+    formula: "f_grid * E_i * f_e_i"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Electricity emissions for intensive facility"
+    apply_buffer: false
+    validation:
+      min_value: 0
+    conditional_logic:
+      - condition: "facility_type == 'intensive'"
+        enabled: true
+
+  # Step 6: Total Fuel Emissions
+  - name: "CO2e_Fuel"
+    formula: "CO2e_Energy + CO2e_Electricity_Intensive"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total fuel-related emissions"
+    apply_buffer: false
+    validation:
+      min_value: 0
+
+  # Step 7: Non-intensive Electricity Check
+  # Formula: grid emission factor (kgCO2e/kWh) * electricity consumption (kWh) / 1000 → tCO2e
+  - name: "CO2e_Electricity_NonIntensive"
+    formula: "f_grid * E_i / 1000"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Electricity emissions for non-intensive facility (grid factor * consumption)"
+    apply_buffer: false
+    validation:
+      min_value: 0
+    conditional_logic:
+      - condition: "facility_type == 'non-intensive' AND electricity_source != 'low_carbon'"
+        enabled: true
+
+  # Step 8-9: Intensive facility detailed calculations
+  # Formula: intensive emission factor (kgCO2e/kWh) * electricity consumption (kWh) / 1000 → tCO2e
+  - name: "CO2e_Electricity_Detailed"
+    formula: "f_e_i * E_i / 1000"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Detailed electricity emissions for intensive facilities (intensive factor * consumption)"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "facility_type == 'intensive'"
+        enabled: true
+
+  # Step 10: Fuel emissions intensive
+  - name: "CO2e_Fuel_Intensive"
+    formula: "m_fuel * C_HCl * E_i"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Fuel emissions for intensive facility"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "facility_type == 'intensive'"
+        enabled: true
+
+  # Step 11-14: Transportation emissions (various pathways)
+  - name: "CO2e_Transportation_Book_Claim"
+    formula: "CO2e_Transportation"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Transportation emissions via book and claim"
+    apply_buffer: false
+
+  # Step 16: Counterfactual emissions (biogenic only)
+  - name: "CO2e_Counterfactual"
+    formula: "0"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Counterfactual emissions for biogenic source"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        enabled: true
+
+  # Step 17: Counterfactual calculation (biogenic)
+  - name: "CO2e_Counterfactual_Total"
+    formula: "CO2e_Counterfactual * rho_inj"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total counterfactual emissions calculation"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        enabled: true
+
+  # Step 18: Leakage with replacement (biogenic)
+  - name: "CO2e_Leakage_With_Replacement"
+    formula: "CO2e_Leakage + CO2e_Replacement"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total leakage including replacement emissions"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        enabled: true
+
+  # Step 19: All replacement emissions (biogenic)
+  - name: "CO2e_All_Replacements"
+    formula: "CO2e_Replacement + CO2e_Energy + CO2e_Embodied + CO2e_Transportation"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "All replacement-related emissions"
+    apply_buffer: false
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        enabled: true
+
+  # Final: Net CO2 Removal (Primary Result)
+  - name: "net_co2_removal"
+    formula: "co2_removed - (E_released + total_emissions)"
+    unit: "tCO2"
+    output_type: "removal"
+    description: "Net CO2 removal after all emissions (basis for credit issuance)"
+    apply_buffer: true
+    buffer_source: "quality_assurance.buffer_and_permanence.buffer_pool_contribution"
+    validation:
+      minimum_net_removal: 0
+      minimum_net_removal_efficiency: 0.80
+    conditional_logic:
+      - condition: "co2_source_type == 'Biogenic'"
+        alternative_formula: "co2_removed - (E_released + total_emissions + CO2e_Counterfactual_Total)"
+
+  # Efficiency calculation
+  - name: "net_removal_efficiency"
+    formula: "(net_co2_removal / co2_removed) * 100"
+    unit: "percent"
+    output_type: "efficiency"
+    description: "Efficiency of net removal process"
+    apply_buffer: false
+    validation:
+      min_value: 0
+      max_value: 100
+      target_value: 85
+
+# ============================================================================
+# Asset Requirements
+# ============================================================================
+asset_requirements:
+  required_asset_types:
+    - asset_type: "Capture Equipment"
+      parameters: ["m_fluid", "C_mean_inj"]
+      specifications:
+        measurement_accuracy: "±2% for mass flow, ±1% for concentration"
+        calibration_frequency: "quarterly"
+        minimum_uptime: 0.80
+        
+    - asset_type: "Sensor"
+      parameters: ["m_fluid", "C_mean_inj", "V_inj", "rho_inj"]
+      specifications:
+        measurement_accuracy: "±2%"
+        calibration_frequency: "monthly"
+        redundancy_required: true
+        minimum_sensor_count: 2
+        
+    - asset_type: "Mineralization Infrastructure"
+      parameters: ["CO2e_Energy"]
+      specifications:
+        permit_required: true
+        monitoring_equipment: ["flow_meters", "concentration_monitors"]
+        minimum_reactivity: 0.8
+        geological_characterization_required: true
+        
+    - asset_type: "Transport Infrastructure"
+      parameters: ["CO2e_Transportation"]
+      specifications:
+        tracking_system_required: true
+        emission_monitoring: true
+
+# ============================================================================
+# Quality Assurance
+# ============================================================================
+quality_assurance:
+  enabled_checks:
+    - measurement_uncertainty
+    - data_completeness
+    - data_gaps
+    - verification_requirements
+    - leakage_assessment
+    - mineralization_verification
+    
+  measurement_uncertainty:
+    m_fluid: 
+      target: "±2%"
+      maximum_acceptable: "±5%"
+    C_mean_inj: 
+      target: "±1%"
+      maximum_acceptable: "±3%"
+    energy_emissions: 
+      target: "±5%"
+      maximum_acceptable: "±10%"
+    
+  verification_requirements:
+    third_party_verification: true
+    verification_frequency: "annual"
+    permit_verification: true
+    mineralization_verification: true
+    source_eligibility_verification: true
+    geological_verification: true
+    
+  data_management:
+    data_logging_frequency: "1 minute for continuous parameters"
+    data_retention: "permanent"
+    minimum_backup_frequency: "daily"
+    real_time_monitoring: true
+    data_completeness_threshold: 0.95
+    maximum_acceptable_data_gap: 24
+    
+  buffer_and_permanence:
+    buffer_pool_contribution: 0.05
+    minimum_monitoring_period: 5
+    extended_monitoring_period: 20
+    reversal_insurance_required: false
+    financial_guarantee_required: true
+    minimum_storage_permanence: 10000
+    mineralization_label: "Permanent (10,000+ years)"
+
+# ============================================================================
+# Eligibility Criteria
+# ============================================================================
+eligibility_criteria:
+  source_eligibility:
+    eligible_sources:
+      dac:
+        - "atmospheric_air"
+        - "ambient_air"
+      biogenic:
+        - "sustainable_biomass"
+        - "biogenic_sources"
+        - "bioenergy_facilities"
+    ineligible_sources:
+      - "fossil_fuel_combustion"
+      - "industrial_process_emissions_non_biogenic"
+    verification_required: true
+    biomass_sustainability_criteria_required: true
+    
+  additionality:
+    baseline_scenario: "business_as_usual"
+    regulatory_additionality: true
+    financial_additionality: true
+    barrier_analysis_required: true
+    
+  mineralization_site_requirements:
+    minimum_reactivity: 0.8
+    geological_characterization_required: true
+    suitable_rock_types:
+      - "basalt"
+      - "peridotite"
+      - "serpentinite"
+      - "ultramafic_formations"
+    minimum_monitoring_density: "site_specific"
+    risk_assessment_required: true
+
+# ============================================================================
+# Performance Benchmarks
+# ============================================================================
+performance_benchmarks:
+  energy_intensity:
+    best_practice: 1200
+    acceptable: 2000
+    maximum_eligible: 2800
+    
+  net_removal_efficiency:
+    best_practice: 0.90
+    acceptable: 0.85
+    minimum_eligible: 0.80
+    
+  lifecycle_emissions_ratio:
+    best_practice: 0.10
+    acceptable: 0.15
+    maximum_eligible: 0.20
+
+  mineralization_rate:
+    best_practice: 0.95
+    acceptable: 0.90
+    minimum_eligible: 0.80
+
+# ============================================================================
+# Reporting Requirements
+# ============================================================================
+reporting_requirements:
+  monitoring_frequency:
+    fluid_operations: "continuous"
+    emissions_tracking: "continuous"
+    mineralization_verification: "quarterly"
+    infrastructure_status: "quarterly"
+    verification: "annual"
+    
+  data_quality_thresholds:
+    minimum_data_completeness: 0.95
+    maximum_gap_duration: 24
+    minimum_accuracy: 0.95
+    
+  documentation:
+    required_reports:
+      - "project_design_document"
+      - "monitoring_report"
+      - "verification_report"
+      - "mineralization_characterization"
+      - "emissions_inventory"
+      - "baseline_scenario_assessment"
+      - "leakage_assessment_plan"
+    supporting_documents:
+      - "permit_documentation"
+      - "instrument_calibration_certificates"
+      - "site_description_document"
+      - "geological_assessment"
+      - "mineralization_verification_report"
+      - "biomass_sustainability_documentation"
+
+# ============================================================================
+# Stakeholder Engagement
+# ============================================================================
+stakeholder_engagement:
+  local_consultation_required: true
+  global_consultation_required: false
+  consultation_documentation:
+    - "stakeholder_identification"
+    - "information_provided"
+    - "consultation_methodology"
+    - "issues_raised_summary"
+    - "feedback_consideration"
+  grievance_mechanism_required: true
+
+# ============================================================================
+# Version History
+# ============================================================================
+version_history:
+  - version: "1.0"
+    date: "2024-01-15"
+    changes:
+      - "Initial Isometric methodology implementation"
+      - "100% YAML-driven architecture"
+      - "Support for both DAC and biogenic sources"
+      - "In-situ mineralization storage tracking"
+      - "Conditional logic for different facility types"
+      - "Comprehensive emission accounting pathways"
+    
+notes:
+  - "Version 1.0: 100% YAML-driven - ZERO hardcoded fallbacks"
+  - "Methodology covers DAC and Biogenic with in-situ mineralization"
+  - "Storage permanence: 10,000+ years via mineralization"
+  - "Conditional calculations based on facility type and CO2 source"
+  - "Buffer pool: 5% for mineralization storage confidence"
+
+# ============================================================================
+# CROSS-PARAMETER VALIDATION RULES
+# ============================================================================
+# These rules validate logical relationships between parameters
+# to catch data quality errors and ensure scientific accuracy
+cross_parameter_validation:
+  # ---------------------------------------------------------------------------
+  # CRITICAL RULES - Must Pass (severity: error)
+  # ---------------------------------------------------------------------------
+  
+  - name: "net_removal_must_be_positive"
+    rule: "net_co2_removal >= 0"
+    error_message: "Net CO2 removal (net_co2_removal = {net_co2_removal}) must be positive for carbon credit issuance"
+    severity: "error"
+    applies_to: ["net_co2_removal"]
+    methodology_reference: "ISO 27914:2017 - Net Removal Calculation"
+    description: "Ensures project achieves net negative emissions"
+  
+  - name: "stored_co2_positive"
+    rule: "co2_stored >= 0"
+    error_message: "Stored CO2 (co2_stored = {co2_stored}) must be positive"
+    severity: "error"
+    applies_to: ["co2_stored"]
+    methodology_reference: "ISO 27914:2017"
+    description: "Cannot store negative amount of CO2"
+  
+  - name: "removed_co2_positive"
+    rule: "co2_removed >= 0"
+    error_message: "Removed CO2 (co2_removed = {co2_removed}) must be positive"
+    severity: "error"
+    applies_to: ["co2_removed"]
+    methodology_reference: "ISO 27914:2017"
+    description: "Cannot remove negative amount of CO2"
+  
+  - name: "stored_cannot_exceed_removed"
+    rule: "co2_stored <= co2_removed * 1.02"
+    error_message: "Stored CO2 ({co2_stored} tonnes) cannot exceed removed CO2 ({co2_removed} tonnes) - allowing 2% measurement tolerance"
+    severity: "error"
+    applies_to: ["co2_stored", "co2_removed"]
+    methodology_reference: "ISO 27914:2017 - Mass Balance"
+    description: "Mass balance check - cannot store more than removed"
+  
+  - name: "total_emissions_positive"
+    rule: "total_emissions >= 0"
+    error_message: "Total emissions (total_emissions = {total_emissions}) cannot be negative"
+    severity: "error"
+    applies_to: ["total_emissions"]
+    methodology_reference: "ISO 27914:2017"
+    description: "All emissions must be zero or positive"
+  
+  - name: "net_removal_efficiency_in_range"
+    rule: "net_removal_efficiency >= 0 && net_removal_efficiency <= 100"
+    error_message: "Net removal efficiency ({net_removal_efficiency}%) must be between 0-100%"
+    severity: "error"
+    applies_to: ["net_removal_efficiency"]
+    methodology_reference: "ISO 27914:2017"
+    description: "Efficiency cannot exceed 100% or be negative"
+  
+  - name: "m_fluid_positive"
+    rule: "m_fluid > 0"
+    error_message: "Fluid mass (m_fluid = {m_fluid}) must be positive for active injection operations"
+    severity: "error"
+    applies_to: ["m_fluid"]
+    methodology_reference: "ISO 27914:2017 - Section 7.2"
+    description: "Cannot have zero or negative injection mass"
+  
+  - name: "co2_concentration_in_range"
+    rule: "C_mean_inj >= 0 && C_mean_inj <= 1"
+    error_message: "Mean CO2 concentration (C_mean_inj = {C_mean_inj}) must be between 0 and 1 (0-100%)"
+    severity: "error"
+    applies_to: ["C_mean_inj"]
+    methodology_reference: "ISO 27914:2017 - Section 7.2.1"
+    description: "Concentration must be a valid fraction"
+  
+  - name: "co2_purity_in_range"
+    rule: "co2_purity >= 90 && co2_purity <= 100"
+    error_message: "CO2 purity ({co2_purity}%) must be between 90-100% for geological/mineralization storage"
+    severity: "error"
+    applies_to: ["co2_purity"]
+    methodology_reference: "ISO 27914:2017 - Storage Requirements"
+    description: "Minimum purity requirement for permanent storage"
+  
+  - name: "monitoring_period_end_after_start"
+    rule: "monitoring_period_end > monitoring_period_start"
+    error_message: "Monitoring period end date ({monitoring_period_end}) must be after start date ({monitoring_period_start})"
+    severity: "error"
+    applies_to: ["monitoring_period_start", "monitoring_period_end"]
+    methodology_reference: "ISO 27914:2017 - Monitoring Requirements"
+    description: "Logical date sequence validation"
+  
+  - name: "co2_removed_calculation_check"
+    rule: "abs(co2_removed - (m_fluid * C_mean_inj)) < 0.1"
+    error_message: "CO2 removed calculation mismatch: co2_removed ({co2_removed}) should equal m_fluid ({m_fluid}) × C_mean_inj ({C_mean_inj})"
+    severity: "error"
+    applies_to: ["co2_removed", "m_fluid", "C_mean_inj"]
+    methodology_reference: "ISO 27914:2017 - Equation 7.2"
+    description: "Verifies correct CO2 removal calculation"
+  
+  # ---------------------------------------------------------------------------
+  # WARNING RULES - Should Review (severity: warning)
+  # ---------------------------------------------------------------------------
+  
+  - name: "emissions_ratio_check"
+    rule: "total_emissions < co2_removed * 0.3"
+    error_message: "Total emissions ({total_emissions} tCO2e) exceed 30% of removed CO2 ({co2_removed} tCO2e). Consider emission reduction strategies."
+    severity: "warning"
+    applies_to: ["total_emissions", "co2_removed"]
+    methodology_reference: "Best Practice"
+    description: "Flags projects with high emission intensity"
+  
+  - name: "energy_emissions_reasonable"
+    rule: "CO2e_Energy < co2_removed * 0.2"
+    error_message: "Energy emissions ({CO2e_Energy} tCO2e) exceed 20% of removed CO2 ({co2_removed} tCO2e). Review energy efficiency."
+    severity: "warning"
+    applies_to: ["CO2e_Energy", "co2_removed"]
+    methodology_reference: "Best Practice"
+    description: "Flags high energy consumption"
+  
+  - name: "transport_emissions_reasonable"
+    rule: "CO2e_Transportation < co2_removed * 0.1"
+    error_message: "Transportation emissions ({CO2e_Transportation} tCO2e) exceed 10% of removed CO2 ({co2_removed} tCO2e). Review transport logistics."
+    severity: "warning"
+    applies_to: ["CO2e_Transportation", "co2_removed"]
+    methodology_reference: "Best Practice"
+    description: "Flags inefficient transport operations"
+  
+  - name: "leakage_emissions_check"
+    rule: "CO2e_Leakage < co2_stored * 0.01"
+    error_message: "Leakage emissions ({CO2e_Leakage} tCO2e) exceed 1% of stored CO2 ({co2_stored} tCO2e). Verify storage integrity."
+    severity: "warning"
+    applies_to: ["CO2e_Leakage", "co2_stored"]
+    methodology_reference: "ISO 27914:2017 - Leakage Monitoring"
+    description: "Flags potential storage integrity issues"
+  
+  - name: "net_removal_efficiency_target"
+    rule: "net_removal_efficiency >= 80"
+    error_message: "Net removal efficiency ({net_removal_efficiency}%) is below 80% target. Consider operational improvements."
+    severity: "warning"
+    applies_to: ["net_removal_efficiency"]
+    methodology_reference: "Performance Benchmarks"
+    description: "Efficiency benchmark for geological storage projects"
+  
+  - name: "embodied_emissions_check"
+    rule: "CO2e_Embodied < co2_removed * 0.05"
+    error_message: "Embodied emissions ({CO2e_Embodied} tCO2e) exceed 5% of removed CO2 ({co2_removed} tCO2e). Review infrastructure design."
+    severity: "warning"
+    applies_to: ["CO2e_Embodied", "co2_removed"]
+    methodology_reference: "Best Practice"
+    description: "Flags high embodied carbon in infrastructure"
+  
+  # ---------------------------------------------------------------------------
+  # INFO RULES - Informational Only (severity: info)
+  # ---------------------------------------------------------------------------
+  
+  - name: "high_co2_purity_achievement"
+    rule: "co2_purity >= 99"
+    error_message: "Excellent CO2 purity ({co2_purity}%) achieved. This enhances storage permanence."
+    severity: "info"
+    applies_to: ["co2_purity"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for high quality operations"
+  
+  - name: "high_efficiency_achievement"
+    rule: "net_removal_efficiency >= 90"
+    error_message: "High net removal efficiency ({net_removal_efficiency}%) achieved. Project demonstrates best-in-class operations."
+    severity: "info"
+    applies_to: ["net_removal_efficiency"]
+    methodology_reference: "Performance Benchmarks"
+    description: "Positive feedback for efficient operations"
+  
+  - name: "zero_leakage_achievement"
+    rule: "CO2e_Leakage == 0"
+    error_message: "Zero leakage detected ({CO2e_Leakage} tCO2e). Excellent storage integrity maintained."
+    severity: "info"
+    applies_to: ["CO2e_Leakage"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for perfect storage integrity"

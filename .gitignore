@@ -1,0 +1,21 @@
+# Orchids Desktop local project metadata
+.orchids/
+
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+!DQA new/.env.example
+*.pem
+
+# Runtime logs (often contain JWTs / PII — never commit)
+logs/
+*.log
+
+# OS
+.DS_Store
+
+# Database dumps and local backups
+*.dump
+*.sql.gz
+*.bak

@@ -1,0 +1,1222 @@
+# ============================================================================
+# 🌍 VERRA VCS (Verified Carbon Standard) - METHODOLOGY SCHEMA
+# Version: 1.0.0
+# Standard: VCS Version 4.5
+# Category: Carbon Capture and Storage (CCS)
+# ============================================================================
+
+methodology:
+  name: "Verra VCS Carbon Capture & Storage"
+  code: "Verra-VCS"
+  version: "4.5"
+  standard: "Verra"
+  category: "Carbon Capture and Storage"
+  date: "2024-01-01"
+  edition: "v4.5 - 2024"
+  description: "Comprehensive methodology for quantifying GHG emission reductions from carbon capture and geological storage projects under Verra VCS standards."
+  authority: "Verra"
+  scope: "Global"
+  applicable_project_types:
+    - "Direct Air Capture (DAC)"
+    - "Point Source Capture"
+    - "Geological Storage"
+    - "Enhanced Oil Recovery with CO2 Storage"
+  documentation_url: "https://verra.org/methodologies/vcs/"
+
+version_history:
+  - version: "4.5"
+    date: "2024-01-01"
+    changes: "Initial release with comprehensive carbon capture and storage calculations"
+
+# ============================================================================
+# 📊 REQUIRED DATA PARAMETERS
+# ============================================================================
+required_data:
+  # ========== Project Information ==========
+  project_info:
+  - parameter: "project_id"
+    display_name: "Verra Project ID"
+    category: "project_info"
+    data_type: "string"
+    unit: "unitless"
+    required: true
+    validation:
+      format: "alphanumeric_with_hyphens"
+      min_length: 5
+      max_length: 50
+    description: "Unique Verra VCS project identification number"
+    source: "manual"
+    confidence_threshold: 1.0
+
+  - parameter: "monitoring_period_start"
+    display_name: "Monitoring Period Start Date"
+    category: "project_info"
+    data_type: "date"
+    unit: "ISO8601"
+    required: true
+    validation:
+      format: "date"
+    description: "Start date of the monitoring period"
+    source: "manual"
+    confidence_threshold: 1.0
+
+  - parameter: "monitoring_period_end"
+    display_name: "Monitoring Period End Date"
+    category: "project_info"
+    data_type: "date"
+    unit: "ISO8601"
+    required: true
+    validation:
+      format: "date"
+    description: "End date of the monitoring period"
+    source: "manual"
+    confidence_threshold: 1.0
+
+  # ========== Mass Flow Measurements ==========
+  mass_measurements:
+  - parameter: "co2_captured_mass"
+    display_name: "Total CO2 Captured"
+    category: "mass_measurements"
+    data_type: "float"
+    unit: "tonnes"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000000
+    description: "Total mass of CO2 captured during monitoring period"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "CO2 Flowrate (kg/hr)"
+      aggregation: "sum_multiply_hours"
+      conversion_factor: 0.001
+    confidence_threshold: 0.95
+
+  - parameter: "co2_injected_mass"
+    display_name: "Total CO2 Injected"
+    category: "mass_measurements"
+    data_type: "float"
+    unit: "tonnes"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000000
+    description: "Total mass of CO2 injected into geological formation"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "CO2 Flowrate (kg/hr)"
+      aggregation: "sum_multiply_hours"
+      conversion_factor: 0.001
+    confidence_threshold: 0.95
+
+  - parameter: "co2_stored_mass"
+    display_name: "Total CO2 Stored"
+    category: "mass_measurements"
+    data_type: "float"
+    unit: "tonnes"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000000
+    description: "Net mass of CO2 permanently stored"
+    source: "calculated"
+    confidence_threshold: 0.90
+
+  # ========== Purity and Composition ==========
+  - parameter: "co2_purity"
+    display_name: "CO2 Stream Purity"
+    category: "composition"
+    data_type: "float"
+    unit: "percentage"
+    required: true
+    validation:
+      min_value: 90
+      max_value: 99.99
+    description: "Purity of CO2 stream (percentage)"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "CO2 Concentration (%)"
+      aggregation: "average"
+      conversion_factor: 1.0
+    confidence_threshold: 0.95
+
+  - parameter: "impurities_mass"
+    display_name: "Non-CO2 Impurities"
+    category: "composition"
+    data_type: "float"
+    unit: "tonnes"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 1000
+    description: "Mass of non-CO2 components (N2, O2, etc.)"
+    source: "calculated"
+    confidence_threshold: 0.85
+
+  # ========== Storage Site Parameters ==========
+  - parameter: "injection_pressure"
+    display_name: "Average Injection Pressure"
+    category: "storage_site"
+    data_type: "float"
+    unit: "bar"
+    required: true
+    validation:
+      min_value: 50
+      max_value: 500
+    description: "Average pressure at injection point"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "Injection Pressure (bar)"
+      aggregation: "average"
+      conversion_factor: 1.0
+    confidence_threshold: 0.95
+    activity_types:
+      - name: "from_measurements"
+        description: "Calculate average from pressure measurements"
+        input_fields:
+          - {name: "min_pressure", label: "Min Pressure", unit: "bar", data_type: "numeric", required: true}
+          - {name: "max_pressure", label: "Max Pressure", unit: "bar", data_type: "numeric", required: true}
+        calculation_formula: "(min_pressure + max_pressure) / 2"
+        calculation_unit: "bar"
+      - name: "direct_value"
+        description: "Enter average pressure directly"
+        input_fields:
+          - {name: "pressure", label: "Average Pressure", unit: "bar", data_type: "numeric", required: true}
+        calculation_formula: "pressure"
+        calculation_unit: "bar"
+
+  - parameter: "injection_temperature"
+    display_name: "Average Injection Temperature"
+    category: "storage_site"
+    data_type: "float"
+    unit: "celsius"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 150
+    description: "Average temperature at injection point"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "Injection Temperature (°C)"
+      aggregation: "average"
+      conversion_factor: 1.0
+    confidence_threshold: 0.95
+    activity_types:
+      - name: "from_measurements"
+        description: "Calculate average from temperature measurements"
+        input_fields:
+          - {name: "min_temp", label: "Min Temperature", unit: "°C", data_type: "numeric", required: true}
+          - {name: "max_temp", label: "Max Temperature", unit: "°C", data_type: "numeric", required: true}
+        calculation_formula: "(min_temp + max_temp) / 2"
+        calculation_unit: "celsius"
+      - name: "direct_value"
+        description: "Enter average temperature directly"
+        input_fields:
+          - {name: "temperature", label: "Average Temperature", unit: "°C", data_type: "numeric", required: true}
+        calculation_formula: "temperature"
+        calculation_unit: "celsius"
+
+  - parameter: "reservoir_depth"
+    display_name: "Geological Reservoir Depth"
+    category: "storage_site"
+    data_type: "float"
+    unit: "meters"
+    required: true
+    validation:
+      min_value: 800
+      max_value: 5000
+    description: "Depth of CO2 storage reservoir"
+    source: "manual"
+    confidence_threshold: 1.0
+    activity_types:
+      - name: "from_well_data"
+        description: "Enter depth from well data"
+        input_fields:
+          - {name: "depth_m", label: "Reservoir Depth", unit: "meters", data_type: "numeric", required: true}
+        calculation_formula: "depth_m"
+        calculation_unit: "meters"
+
+  # ========== Leakage and Losses ==========
+  - parameter: "surface_leakage"
+    display_name: "Surface Leakage"
+    category: "leakage"
+    data_type: "float"
+    unit: "tonnes"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000
+    description: "CO2 leaked at surface during injection"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "Leakage Rate (kg/hr)"
+      aggregation: "sum_multiply_hours"
+      conversion_factor: 0.001
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "measured_leakage_rate"
+        description: "Calculate from measured leakage rate"
+        input_fields:
+          - {name: "leak_rate_kg_hr", label: "Leakage Rate", unit: "kg/hr", data_type: "numeric", required: true}
+          - {name: "hours", label: "Monitoring Hours", unit: "hours", data_type: "numeric", required: true}
+        calculation_formula: "(leak_rate_kg_hr * hours) / 1000"
+        calculation_unit: "tonnes"
+      - name: "direct_total"
+        description: "Enter total surface leakage directly"
+        input_fields:
+          - {name: "total", label: "Total Surface Leakage", unit: "tonnes", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "tonnes"
+
+  - parameter: "subsurface_leakage"
+    display_name: "Subsurface Leakage"
+    category: "leakage"
+    data_type: "float"
+    unit: "tonnes"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000
+    description: "CO2 leaked from storage formation"
+    source: "manual"
+    default_value: 0
+    confidence_threshold: 0.85
+    activity_types:
+      - name: "monitoring_well_data"
+        description: "Calculate from monitoring well measurements"
+        input_fields:
+          - {name: "concentration_ppm", label: "CO2 Concentration", unit: "ppm", data_type: "numeric", required: true}
+          - {name: "flow_rate_m3_day", label: "Water Flow Rate", unit: "m³/day", data_type: "numeric", required: true}
+          - {name: "days", label: "Monitoring Days", unit: "days", data_type: "numeric", required: true}
+        calculation_formula: "(concentration_ppm * flow_rate_m3_day * days * 0.000044) / 1000"
+        calculation_unit: "tonnes"
+      - name: "direct_total"
+        description: "Enter total subsurface leakage directly"
+        input_fields:
+          - {name: "total", label: "Total Subsurface Leakage", unit: "tonnes", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "tonnes"
+
+  - parameter: "pipeline_losses"
+    display_name: "Pipeline Transport Losses"
+    category: "leakage"
+    data_type: "float"
+    unit: "tonnes"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 1000
+    description: "CO2 lost during pipeline transport"
+    source: "manual"
+    default_value: 0
+    confidence_threshold: 0.80
+    activity_types:
+      - name: "percentage_of_transported"
+        description: "Calculate as percentage of transported CO2"
+        input_fields:
+          - {name: "co2_transported", label: "CO2 Transported", unit: "tonnes", data_type: "numeric", required: true}
+          - {name: "loss_percentage", label: "Loss Percentage", unit: "percent", data_type: "numeric", required: true, default_value: 0.5}
+        calculation_formula: "(co2_transported * loss_percentage) / 100"
+        calculation_unit: "tonnes"
+      - name: "direct_total"
+        description: "Enter total pipeline losses directly"
+        input_fields:
+          - {name: "total", label: "Total Pipeline Losses", unit: "tonnes", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "tonnes"
+
+  # ========== Energy Consumption ==========
+  - parameter: "electricity_consumption"
+    display_name: "Electricity Consumed"
+    category: "energy"
+    data_type: "float"
+    unit: "MWh"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 100000
+    description: "Total electricity consumed for capture and injection"
+    source: "s3_csv"
+    s3_mapping:
+      csv_column: "Power Consumption (kW)"
+      aggregation: "sum_multiply_hours"
+      conversion_factor: 0.001
+    confidence_threshold: 0.95
+    activity_types:
+      - name: "from_power_consumption"
+        description: "Calculate from average power consumption"
+        input_fields:
+          - {name: "avg_power_kw", label: "Average Power", unit: "kW", data_type: "numeric", required: true}
+          - {name: "hours", label: "Operating Hours", unit: "hours", data_type: "numeric", required: true}
+        calculation_formula: "(avg_power_kw * hours) / 1000"
+        calculation_unit: "MWh"
+      - name: "from_equipment_list"
+        description: "Calculate from equipment power ratings"
+        input_fields:
+          - {name: "compressor_kw", label: "Compressor Power", unit: "kW", data_type: "numeric", required: true}
+          - {name: "pump_kw", label: "Pump Power", unit: "kW", data_type: "numeric", required: true}
+          - {name: "other_kw", label: "Other Equipment", unit: "kW", data_type: "numeric", required: true}
+          - {name: "hours", label: "Operating Hours", unit: "hours", data_type: "numeric", required: true}
+        calculation_formula: "((compressor_kw + pump_kw + other_kw) * hours) / 1000"
+        calculation_unit: "MWh"
+      - name: "direct_total"
+        description: "Enter total electricity consumption directly"
+        input_fields:
+          - {name: "total", label: "Total Electricity", unit: "MWh", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "MWh"
+
+  - parameter: "grid_emission_factor"
+    display_name: "Grid Emission Factor"
+    category: "energy"
+    data_type: "float"
+    unit: "tCO2/MWh"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 2
+    description: "CO2 emission factor for grid electricity"
+    source: "manual"
+    default_value: 0.5
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "from_database"
+        description: "Use emission factor from database (UAE/Oman)"
+        input_fields:
+          - {name: "ef", label: "Grid Emission Factor", unit: "kgCO2e/kWh", data_type: "numeric", required: true, emission_factor_key: "electricity.grid_mix.uae"}
+        calculation_formula: "ef"
+        calculation_unit: "tCO2/MWh"
+      - name: "direct_value"
+        description: "Enter emission factor directly"
+        input_fields:
+          - {name: "value", label: "Emission Factor", unit: "tCO2/MWh", data_type: "numeric", required: true}
+        calculation_formula: "value"
+        calculation_unit: "tCO2/MWh"
+
+  - parameter: "renewable_energy_fraction"
+    display_name: "Renewable Energy Fraction"
+    category: "energy"
+    data_type: "float"
+    unit: "percentage"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 100
+    description: "Percentage of energy from renewable sources"
+    source: "manual"
+    default_value: 0
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "from_renewable_mwh"
+        description: "Calculate from renewable energy consumption"
+        input_fields:
+          - {name: "renewable_mwh", label: "Renewable Energy", unit: "MWh", data_type: "numeric", required: true}
+          - {name: "total_mwh", label: "Total Energy", unit: "MWh", data_type: "numeric", required: true}
+        calculation_formula: "(renewable_mwh / total_mwh) * 100"
+        calculation_unit: "percentage"
+      - name: "direct_percentage"
+        description: "Enter percentage directly"
+        input_fields:
+          - {name: "percentage", label: "Renewable Percentage", unit: "percent", data_type: "numeric", required: true}
+        calculation_formula: "percentage"
+        calculation_unit: "percentage"
+
+  # ========== Baseline and Additionality ==========
+  - parameter: "baseline_emissions"
+    display_name: "Baseline Emissions"
+    category: "baseline"
+    data_type: "float"
+    unit: "tCO2e"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000000
+    description: "Emissions that would occur without the project (counterfactual scenario). For CCS/CDR projects, this represents the baseline scenario emissions. Set to 0 for projects with no counterfactual emissions."
+    source: "manual"
+    default_value: 0
+    confidence_threshold: 0.85
+    activity_types:
+      - name: "counterfactual_scenario"
+        description: "Baseline emissions from counterfactual scenario"
+        input_fields:
+          - {name: "annual_emissions", label: "Annual Baseline Emissions", unit: "tCO2e/year", data_type: "numeric", required: true}
+          - {name: "years", label: "Years", unit: "years", data_type: "numeric", required: true}
+        calculation_formula: "annual_emissions * years"
+        calculation_unit: "tCO2e"
+      - name: "direct_total"
+        description: "Enter total baseline emissions directly"
+        input_fields:
+          - {name: "total", label: "Total Baseline Emissions", unit: "tCO2e", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "tCO2e"
+
+  - parameter: "project_emissions"
+    display_name: "Project Emissions"
+    category: "baseline"
+    data_type: "float"
+    unit: "tCO2e"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10000000
+    description: "Total emissions from project activities"
+    source: "calculated"
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "electricity_consumption"
+        description: "Emissions from electricity use"
+        input_fields:
+          - {name: "mwh", label: "Electricity Consumed", unit: "MWh", data_type: "numeric", required: true}
+          - {name: "ef", label: "Grid Emission Factor", unit: "tCO2e/MWh", data_type: "numeric", required: true, emission_factor_key: "electricity.grid_factor"}
+          - {name: "renewable_fraction", label: "Renewable Fraction", unit: "percent", data_type: "numeric", required: true, default_value: 0}
+        calculation_formula: "mwh * ef * (1 - renewable_fraction / 100)"
+        calculation_unit: "tCO2e"
+      - name: "fuel_combustion"
+        description: "Emissions from fuel use"
+        input_fields:
+          - {name: "fuel_kg", label: "Fuel Consumed", unit: "kg", data_type: "numeric", required: true}
+          - {name: "ef", label: "Fuel Emission Factor", unit: "kgCO2e/kg", data_type: "numeric", required: true, emission_factor_key: "fuel.natural_gas"}
+        calculation_formula: "(fuel_kg * ef) / 1000"
+        calculation_unit: "tCO2e"
+      - name: "transport_emissions"
+        description: "Emissions from transport"
+        input_fields:
+          - {name: "trips", label: "Number of Trips", unit: "trips", data_type: "numeric", required: true}
+          - {name: "km", label: "Distance per Trip", unit: "km", data_type: "numeric", required: true}
+          - {name: "ef", label: "Transport Emission Factor", unit: "kgCO2e/km", data_type: "numeric", required: true, emission_factor_key: "transport.road_diesel_truck_40t"}
+        calculation_formula: "(trips * km * ef) / 1000"
+        calculation_unit: "tCO2e"
+      - name: "direct_total"
+        description: "Enter total project emissions directly"
+        input_fields:
+          - {name: "total", label: "Total Project Emissions", unit: "tCO2e", data_type: "numeric", required: true}
+        calculation_formula: "total"
+        calculation_unit: "tCO2e"
+
+  # ========== LCA Emissions (Lifecycle Assessment) ==========
+  lca_emissions:
+  - parameter: "E_electricity_grid"
+    display_name: "⚡ Grid Electricity Emissions"
+    category: "lca_energy"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 1000000
+    description: "Emissions from grid electricity consumption"
+    source: "lca"
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "electricity_consumption"
+        description: "Calculate emissions from grid electricity use"
+        input_fields:
+          - {name: "mwh", label: "Electricity Consumed", unit: "MWh", data_type: "numeric", required: true}
+          - {name: "ef", label: "Grid Emission Factor", unit: "kgCO2e/kWh", data_type: "numeric", required: true, emission_factor_key: "electricity.grid_mix.uae"}
+        calculation_formula: "(mwh * 1000 * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_transport_road_diesel"
+    display_name: "🚛 Road Transport (Diesel)"
+    category: "lca_transport"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 100000
+    description: "Emissions from diesel truck transport"
+    source: "lca"
+    confidence_threshold: 0.85
+    activity_types:
+      - name: "diesel_truck_transport"
+        description: "Heavy-duty diesel truck emissions"
+        input_fields:
+          - {name: "distance_km", label: "Distance", unit: "km", data_type: "numeric", required: true}
+          - {name: "load_tonnes", label: "Load", unit: "tonnes", data_type: "numeric", required: true}
+          - {name: "ef", label: "Diesel EF", unit: "kgCO2e/tonne·km", data_type: "numeric", required: true, emission_factor_key: "transport.freight_road.heavy_duty.uae"}
+        calculation_formula: "(distance_km * load_tonnes * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_fuel_natural_gas"
+    display_name: "🔥 Natural Gas Combustion"
+    category: "lca_energy"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 100000
+    description: "Emissions from natural gas combustion"
+    source: "lca"
+    confidence_threshold: 0.90
+    activity_types:
+      - name: "natural_gas_combustion"
+        description: "Direct natural gas combustion emissions"
+        input_fields:
+          - {name: "gas_m3", label: "Natural Gas Volume", unit: "m³", data_type: "numeric", required: true}
+          - {name: "ef", label: "NG Emission Factor", unit: "kgCO2e/m³", data_type: "numeric", required: true, emission_factor_key: "fuel.natural_gas.stationary"}
+        calculation_formula: "(gas_m3 * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_water_desalination"
+    display_name: "💧 Water Desalination"
+    category: "lca_materials"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 50000
+    description: "Emissions from desalinated water production"
+    source: "lca"
+    confidence_threshold: 0.80
+    activity_types:
+      - name: "desalination_energy"
+        description: "Energy emissions from desalination"
+        input_fields:
+          - {name: "water_m3", label: "Water Volume", unit: "m³", data_type: "numeric", required: true}
+          - {name: "ef", label: "Desalination EF", unit: "kgCO2e/m³", data_type: "numeric", required: true, emission_factor_key: "water.desalination.reverse_osmosis"}
+        calculation_formula: "(water_m3 * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_materials_steel"
+    display_name: "🏗️ Steel Infrastructure"
+    category: "lca_materials"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 500000
+    description: "Embodied emissions from steel infrastructure"
+    source: "lca"
+    confidence_threshold: 0.75
+    activity_types:
+      - name: "steel_embodied_carbon"
+        description: "Embodied carbon from steel"
+        input_fields:
+          - {name: "steel_tonnes", label: "Steel Mass", unit: "tonnes", data_type: "numeric", required: true}
+          - {name: "ef", label: "Steel EF", unit: "kgCO2e/kg", data_type: "numeric", required: true, emission_factor_key: "materials.steel.production"}
+        calculation_formula: "(steel_tonnes * 1000 * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_materials_cement"
+    display_name: "🧱 Cement & Concrete"
+    category: "lca_materials"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 500000
+    description: "Embodied emissions from cement"
+    source: "lca"
+    confidence_threshold: 0.75
+    activity_types:
+      - name: "cement_embodied_carbon"
+        description: "Embodied carbon from cement"
+        input_fields:
+          - {name: "cement_tonnes", label: "Cement Mass", unit: "tonnes", data_type: "numeric", required: true}
+          - {name: "ef", label: "Cement EF", unit: "kgCO2e/kg", data_type: "numeric", required: true, emission_factor_key: "materials.cement.production"}
+        calculation_formula: "(cement_tonnes * 1000 * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_fugitive_emissions"
+    display_name: "💨 Fugitive CO2 Emissions"
+    category: "lca_direct"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 100000
+    description: "Direct CO2 releases from equipment leaks"
+    source: "lca"
+    confidence_threshold: 0.85
+    activity_types:
+      - name: "direct_co2_release"
+        description: "Direct atmospheric release of CO2"
+        input_fields:
+          - {name: "co2_released_tonnes", label: "CO2 Released", unit: "tonnes", data_type: "numeric", required: true}
+        calculation_formula: "co2_released_tonnes"
+        calculation_unit: "tCO2e"
+
+  - parameter: "E_personnel_travel"
+    display_name: "✈️ Staff Travel"
+    category: "lca_operations"
+    data_type: "float"
+    unit: "tCO2e"
+    required: false
+    validation:
+      min_value: 0
+      max_value: 50000
+    description: "Emissions from staff travel"
+    source: "lca"
+    confidence_threshold: 0.80
+    activity_types:
+      - name: "vehicle_travel"
+        description: "Ground vehicle travel"
+        input_fields:
+          - {name: "km", label: "Distance", unit: "km", data_type: "numeric", required: true}
+          - {name: "ef", label: "Vehicle EF", unit: "kgCO2e/km", data_type: "numeric", required: true, emission_factor_key: "transport.passenger_road.car.average"}
+        calculation_formula: "(km * ef) / 1000"
+        calculation_unit: "tCO2e"
+      - name: "air_travel"
+        description: "Air travel emissions"
+        input_fields:
+          - {name: "km", label: "Flight Distance", unit: "km", data_type: "numeric", required: true}
+          - {name: "ef", label: "Flight EF", unit: "kgCO2e/km", data_type: "numeric", required: true, emission_factor_key: "transport.passenger_air.economy"}
+        calculation_formula: "(km * ef) / 1000"
+        calculation_unit: "tCO2e"
+
+  # ========== Monitoring and QA/QC ==========
+  - parameter: "measurement_uncertainty"
+    display_name: "Measurement Uncertainty"
+    category: "monitoring"
+    data_type: "float"
+    unit: "percentage"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 10
+    description: "Combined uncertainty of all measurements"
+    source: "manual"
+    default_value: 2.5
+    confidence_threshold: 0.95
+
+  - parameter: "monitoring_frequency"
+    display_name: "Monitoring Frequency"
+    category: "monitoring"
+    data_type: "string"
+    unit: "unitless"
+    required: true
+    validation:
+      allowed_values: ["continuous", "hourly", "daily", "weekly", "monthly"]
+    description: "Frequency of data collection"
+    source: "manual"
+    default_value: "hourly"
+    confidence_threshold: 1.0
+
+  - parameter: "calibration_status"
+    display_name: "Equipment Calibration Status"
+    category: "monitoring"
+    data_type: "string"
+    unit: "unitless"
+    required: true
+    validation:
+      allowed_values: ["valid", "expired", "pending"]
+    description: "Status of measurement equipment calibration"
+    source: "manual"
+    default_value: "valid"
+    confidence_threshold: 1.0
+
+  # ========== Risk and Permanence ==========
+  - parameter: "storage_permanence"
+    display_name: "Storage Permanence Factor"
+    category: "risk"
+    data_type: "float"
+    unit: "factor"
+    required: true
+    validation:
+      min_value: 0.9
+      max_value: 1.0
+    description: "Factor accounting for long-term storage permanence"
+    source: "manual"
+    default_value: 0.99
+    confidence_threshold: 0.90
+
+  - parameter: "buffer_credits"
+    display_name: "Buffer Pool Contribution"
+    category: "risk"
+    data_type: "float"
+    unit: "percentage"
+    required: true
+    validation:
+      min_value: 0
+      max_value: 30
+    description: "Percentage of credits contributed to buffer pool"
+    source: "manual"
+    default_value: 10
+    confidence_threshold: 1.0
+
+  - parameter: "reversal_events"
+    display_name: "Reversal Events"
+    category: "risk"
+    data_type: "string"
+    unit: "unitless"
+    required: true
+    validation:
+      max_length: 500
+    description: "Description of any CO2 release or reversal events"
+    source: "manual"
+    default_value: "None"
+    confidence_threshold: 1.0
+
+# ============================================================================
+# 🧮 CALCULATION EQUATIONS
+# ============================================================================
+calculation_equations:
+  # ========== Net CO2 Stored ==========
+  - name: "net_co2_stored"
+    formula: "co2_injected_mass - surface_leakage - subsurface_leakage - pipeline_losses"
+    unit: "tonnes"
+    output_type: "mass"
+    description: "Net CO2 permanently stored after all losses"
+    apply_buffer: false
+    priority: 1
+    parameters:
+      co2_injected_mass: "Total CO2 injected (tonnes)"
+      surface_leakage: "Surface leakage (tonnes)"
+      subsurface_leakage: "Subsurface leakage (tonnes)"
+      pipeline_losses: "Pipeline losses (tonnes)"
+
+  # ========== Project Emissions ==========
+  - name: "project_emissions"
+    formula: "electricity_consumption * grid_emission_factor * (1 - renewable_energy_fraction / 100)"
+    unit: "tCO2e"
+    output_type: "emissions"
+    description: "Total GHG emissions from project operations"
+    apply_buffer: false
+    priority: 2
+    parameters:
+      electricity_consumption: "Electricity consumed (MWh)"
+      grid_emission_factor: "Grid emission factor (tCO2/MWh)"
+      renewable_energy_fraction: "Renewable energy fraction (%)"
+
+  # ========== Emission Reductions ==========
+  - name: "emission_reductions"
+    formula: "baseline_emissions - project_emissions"
+    unit: "tCO2e"
+    output_type: "reductions"
+    description: "Net emission reductions vs baseline"
+    apply_buffer: false
+    priority: 3
+    parameters:
+      baseline_emissions: "Baseline emissions (tCO2e)"
+      project_emissions: "Project emissions (tCO2e)"
+
+  # ========== Total Carbon Credits (Before Buffer) ==========
+  - name: "total_credits_pre_buffer"
+    formula: "net_co2_stored + emission_reductions"
+    unit: "tCO2e"
+    output_type: "credits"
+    description: "Total carbon credits before buffer deduction"
+    apply_buffer: false
+    priority: 4
+    parameters:
+      net_co2_stored: "Net CO2 stored (tonnes)"
+      emission_reductions: "Emission reductions (tCO2e)"
+
+  # ========== Buffer Pool Deduction ==========
+  - name: "buffer_deduction"
+    formula: "total_credits_pre_buffer * (buffer_credits / 100)"
+    unit: "tCO2e"
+    output_type: "credits"
+    description: "Credits withheld for buffer pool"
+    apply_buffer: false
+    priority: 5
+    parameters:
+      total_credits_pre_buffer: "Credits before buffer (tCO2e)"
+      buffer_credits: "Buffer percentage (%)"
+
+  # ========== Net Verifiable Carbon Units (VCUs) ==========
+  - name: "net_vcus"
+    formula: "total_credits_pre_buffer - buffer_deduction"
+    unit: "VCUs"
+    output_type: "credits"
+    description: "Net Verified Carbon Units issued"
+    apply_buffer: false
+    priority: 6
+    parameters:
+      total_credits_pre_buffer: "Credits before buffer (tCO2e)"
+      buffer_deduction: "Buffer deduction (tCO2e)"
+
+  # ========== Storage Efficiency ==========
+  - name: "storage_efficiency"
+    formula: "(net_co2_stored / co2_captured_mass) * 100"
+    unit: "percentage"
+    output_type: "efficiency"
+    description: "Percentage of captured CO2 successfully stored"
+    apply_buffer: false
+    priority: 7
+    parameters:
+      net_co2_stored: "Net CO2 stored (tonnes)"
+      co2_captured_mass: "Total CO2 captured (tonnes)"
+
+  # ========== Net Climate Benefit ==========
+  - name: "net_climate_benefit"
+    formula: "net_co2_stored - project_emissions"
+    unit: "tCO2e"
+    output_type: "benefit"
+    description: "Net climate benefit after project emissions"
+    apply_buffer: false
+    priority: 8
+    parameters:
+      net_co2_stored: "Net CO2 stored (tonnes)"
+      project_emissions: "Project emissions (tCO2e)"
+
+  # ========== Impurities Mass Calculation ==========
+  - name: "impurities_mass"
+    formula: "co2_captured_mass * (1 - co2_purity / 100)"
+    unit: "tonnes"
+    output_type: "mass"
+    description: "Mass of non-CO2 impurities"
+    apply_buffer: false
+    priority: 9
+    parameters:
+      co2_captured_mass: "Total CO2 captured (tonnes)"
+      co2_purity: "CO2 purity (%)"
+
+# ============================================================================
+# 📋 CONSTANTS AND FACTORS
+# ============================================================================
+constants:
+  - name: "conversion_factor_kg_to_tonnes"
+    value: 0.001
+    unit: "tonnes/kg"
+    description: "Conversion factor from kilograms to tonnes"
+
+  - name: "gwp_co2"
+    value: 1.0
+    unit: "factor"
+    description: "Global Warming Potential of CO2 (baseline)"
+
+  - name: "monitoring_hours_per_month"
+    value: 730
+    unit: "hours"
+    description: "Average hours per month for monitoring calculations"
+
+  - name: "vcs_version"
+    value: "4.5"
+    unit: ""
+    description: "Version of VCS standard"
+
+# ============================================================================
+# ✅ VALIDATION RULES
+# ============================================================================
+validation:
+  cross_parameter_rules:
+    - rule_id: "VR001"
+      description: "CO2 injected must not exceed CO2 captured"
+      condition: "co2_injected_mass <= co2_captured_mass"
+      severity: "error"
+      message: "Injected CO2 ({co2_injected_mass} tonnes) cannot exceed captured CO2 ({co2_captured_mass} tonnes)"
+
+    - rule_id: "VR002"
+      description: "Total leakage must be less than 5% of captured CO2"
+      condition: "(surface_leakage + subsurface_leakage) < (co2_captured_mass * 0.05)"
+      severity: "warning"
+      message: "Total leakage ({surface_leakage + subsurface_leakage} tonnes) exceeds 5% threshold"
+
+    - rule_id: "VR003"
+      description: "Monitoring period end must be after start"
+      condition: "monitoring_period_end > monitoring_period_start"
+      severity: "error"
+      message: "End date must be after start date"
+
+    - rule_id: "VR004"
+      description: "Storage efficiency should be above 95%"
+      condition: "storage_efficiency >= 95"
+      severity: "warning"
+      message: "Storage efficiency ({storage_efficiency}%) is below recommended 95%"
+
+    - rule_id: "VR005"
+      description: "Reservoir depth must meet minimum requirement"
+      condition: "reservoir_depth >= 800"
+      severity: "error"
+      message: "Reservoir depth ({reservoir_depth}m) must be at least 800m for permanent storage"
+
+    - rule_id: "VR006"
+      description: "CO2 purity must meet Verra standards"
+      condition: "co2_purity >= 95"
+      severity: "error"
+      message: "CO2 purity ({co2_purity}%) must be at least 95% per Verra standards"
+
+  format_patterns:
+    alphanumeric_with_hyphens:
+      pattern: "^[A-Za-z0-9\\-]+$"
+      description: "Alphanumeric characters and hyphens only"
+
+# ============================================================================
+# 🎯 BUFFER CONFIGURATION
+# ============================================================================
+buffer:
+  default_percentage: 10
+  min_percentage: 5
+  max_percentage: 30
+  risk_categories:
+    - category: "geological_risk"
+      weight: 0.4
+      factors:
+        - "Reservoir integrity"
+        - "Cap rock quality"
+        - "Fault presence"
+    - category: "operational_risk"
+      weight: 0.3
+      factors:
+        - "Technology maturity"
+        - "Monitoring capability"
+        - "Historical performance"
+    - category: "regulatory_risk"
+      weight: 0.3
+      factors:
+        - "Policy stability"
+        - "Permitting certainty"
+        - "Long-term liability"
+
+# ============================================================================
+# 📊 REPORTING REQUIREMENTS
+# ============================================================================
+reporting:
+  required_documents:
+    - "Project Description (PD)"
+    - "Monitoring Report"
+    - "Verification Report"
+    - "Geological Assessment"
+    - "Risk Assessment"
+    - "Monitoring Plan"
+  
+  monitoring_parameters:
+    - "CO2 mass flow rates"
+    - "Injection pressures and temperatures"
+    - "Surface and subsurface monitoring"
+    - "Energy consumption"
+    - "Leakage detection results"
+    - "Equipment calibration records"
+  
+  reporting_frequency: "Annual"
+  verification_frequency: "Annual"
+  crediting_period: "10 years (renewable twice)"
+
+# ============================================================================
+# 🔍 DATA QUALITY REQUIREMENTS
+# ============================================================================
+data_quality:
+  measurement_accuracy:
+    co2_flow: "±2.5%"
+    pressure: "±1%"
+    temperature: "±0.5°C"
+    purity: "±0.5%"
+  
+  calibration_frequency:
+    flow_meters: "Annual"
+    pressure_sensors: "Semi-annual"
+    gas_analyzers: "Quarterly"
+  
+  data_retention: "Project lifetime + 20 years"
+  
+  qaqc_procedures:
+    - "Daily data validation"
+    - "Monthly reconciliation"
+    - "Annual third-party verification"
+    - "Continuous monitoring system health checks"
+
+# ============================================================================
+# CROSS-PARAMETER VALIDATION RULES
+# ============================================================================
+# These rules validate logical relationships between parameters
+# to catch data quality errors and ensure scientific accuracy per VCS Standard
+cross_parameter_validation:
+  # ---------------------------------------------------------------------------
+  # CRITICAL RULES - Must Pass (severity: error)
+  # ---------------------------------------------------------------------------
+  
+  - name: "emission_reductions_positive"
+    rule: "baseline_emissions > 0 ? emission_reductions >= 0 : true"
+    error_message: "Emission reductions (emission_reductions = {emission_reductions}) must be positive for VCU issuance when baseline emissions ({baseline_emissions} tCO2e) exist"
+    severity: "warning"
+    applies_to: ["emission_reductions", "baseline_emissions"]
+    methodology_reference: "VCS Standard v4.5 - Section 3.5"
+    description: "Ensures project achieves genuine emission reductions when baseline exists. For CCS/CDR projects without baseline (baseline=0), credits come from carbon removal only."
+  
+  - name: "net_emission_reductions_positive"
+    rule: "net_emission_reductions >= 0"
+    error_message: "Net emission reductions (net_emission_reductions = {net_emission_reductions}) after buffer deduction must be positive"
+    severity: "error"
+    applies_to: ["net_emission_reductions"]
+    methodology_reference: "VCS Standard v4.5"
+    description: "Final VCUs must be positive after all deductions"
+  
+  - name: "baseline_emissions_positive"
+    rule: "baseline_emissions >= 0"
+    error_message: "Baseline emissions (baseline_emissions = {baseline_emissions}) cannot be negative"
+    severity: "error"
+    applies_to: ["baseline_emissions"]
+    methodology_reference: "VCS CDR Methodology - Baseline Scenario"
+    description: "Baseline scenario must have zero or positive emissions"
+  
+  - name: "project_emissions_positive"
+    rule: "project_emissions >= 0"
+    error_message: "Project emissions (project_emissions = {project_emissions}) cannot be negative"
+    severity: "error"
+    applies_to: ["project_emissions"]
+    methodology_reference: "VCS CDR Methodology - Project Emissions"
+    description: "All project emissions must be zero or positive"
+  
+  - name: "leakage_emissions_positive"
+    rule: "leakage_emissions >= 0"
+    error_message: "Leakage emissions (leakage_emissions = {leakage_emissions}) cannot be negative"
+    severity: "error"
+    applies_to: ["leakage_emissions"]
+    methodology_reference: "VCS CDR Methodology - Leakage Assessment"
+    description: "Leakage emissions must be zero or positive"
+  
+  - name: "emission_reductions_calculation_check"
+    rule: "abs(emission_reductions - (baseline_emissions - project_emissions - leakage_emissions)) < 0.01"
+    error_message: "Emission reductions calculation error: emission_reductions ({emission_reductions}) should equal baseline_emissions ({baseline_emissions}) - project_emissions ({project_emissions}) - leakage_emissions ({leakage_emissions})"
+    severity: "error"
+    applies_to: ["emission_reductions", "baseline_emissions", "project_emissions", "leakage_emissions"]
+    methodology_reference: "VCS Standard v4.5 - Equation 3"
+    description: "Verifies correct emission reduction calculation"
+  
+  - name: "project_less_than_baseline"
+    rule: "baseline_emissions > 0 ? project_emissions < baseline_emissions : true"
+    error_message: "Project emissions ({project_emissions} tCO2e) must be less than baseline emissions ({baseline_emissions} tCO2e) to demonstrate additionality"
+    severity: "warning"
+    applies_to: ["project_emissions", "baseline_emissions"]
+    methodology_reference: "VCS Standard v4.5 - Additionality"
+    description: "Project must reduce emissions compared to baseline (when baseline exists). For CCS/CDR projects without counterfactual baseline (baseline=0), additionality is demonstrated through carbon removal."
+  
+  - name: "buffer_withholding_positive"
+    rule: "buffer_withholding >= 0"
+    error_message: "Buffer withholding (buffer_withholding = {buffer_withholding}) cannot be negative"
+    severity: "error"
+    applies_to: ["buffer_withholding"]
+    methodology_reference: "VCS AFOLU Non-Permanence Risk Tool"
+    description: "Buffer contribution must be positive"
+  
+  - name: "buffer_in_range"
+    rule: "buffer_withholding <= emission_reductions * 0.5"
+    error_message: "Buffer withholding ({buffer_withholding} tCO2e) exceeds 50% of emission reductions ({emission_reductions} tCO2e). Verify risk assessment."
+    severity: "error"
+    applies_to: ["buffer_withholding", "emission_reductions"]
+    methodology_reference: "VCS AFOLU Non-Permanence Risk Tool (max 50%)"
+    description: "Buffer cannot exceed 50% per VCS rules"
+  
+  - name: "net_reductions_calculation_check"
+    rule: "abs(net_emission_reductions - (emission_reductions - buffer_withholding)) < 0.01"
+    error_message: "Net emission reductions calculation error: net_emission_reductions ({net_emission_reductions}) should equal emission_reductions ({emission_reductions}) - buffer_withholding ({buffer_withholding})"
+    severity: "error"
+    applies_to: ["net_emission_reductions", "emission_reductions", "buffer_withholding"]
+    methodology_reference: "VCS Standard v4.5"
+    description: "Verifies final VCU calculation"
+  
+  - name: "monitoring_period_end_after_start"
+    rule: "monitoring_period_end > monitoring_period_start"
+    error_message: "Monitoring period end date ({monitoring_period_end}) must be after start date ({monitoring_period_start})"
+    severity: "error"
+    applies_to: ["monitoring_period_start", "monitoring_period_end"]
+    methodology_reference: "VCS Standard v4.5 - Monitoring Requirements"
+    description: "Logical date sequence validation"
+  
+  - name: "co2_purity_in_range"
+    rule: "co2_purity >= 95 && co2_purity <= 100"
+    error_message: "CO2 purity ({co2_purity}%) must be between 95-100% for geological storage per VCS CDR Methodology"
+    severity: "error"
+    applies_to: ["co2_purity"]
+    methodology_reference: "VCS CDR Methodology - Storage Requirements"
+    description: "Minimum purity requirement for permanent geological storage"
+  
+  - name: "injection_pressure_positive"
+    rule: "injection_pressure > 0"
+    error_message: "Injection pressure (injection_pressure = {injection_pressure}) must be positive for active storage operations"
+    severity: "error"
+    applies_to: ["injection_pressure"]
+    methodology_reference: "VCS CDR Methodology - Monitoring Requirements"
+    description: "Cannot have zero or negative injection pressure"
+  
+  # ---------------------------------------------------------------------------
+  # WARNING RULES - Should Review (severity: warning)
+  # ---------------------------------------------------------------------------
+  
+  - name: "leakage_threshold_check"
+    rule: "leakage_emissions < baseline_emissions * 0.1"
+    error_message: "Leakage emissions ({leakage_emissions} tCO2e) exceed 10% of baseline emissions ({baseline_emissions} tCO2e). Review leakage assessment."
+    severity: "warning"
+    applies_to: ["leakage_emissions", "baseline_emissions"]
+    methodology_reference: "VCS CDR Methodology - Leakage Guidance"
+    description: "Flags potentially high leakage rates"
+  
+  - name: "project_efficiency_check"
+    rule: "project_emissions < baseline_emissions * 0.3"
+    error_message: "Project emissions ({project_emissions} tCO2e) are only 30% better than baseline ({baseline_emissions} tCO2e). Consider further optimization."
+    severity: "warning"
+    applies_to: ["project_emissions", "baseline_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Flags projects with modest emission reductions"
+  
+  - name: "buffer_rate_high"
+    rule: "buffer_withholding < emission_reductions * 0.3"
+    error_message: "Buffer withholding ({buffer_withholding} tCO2e) exceeds 30% of emission reductions ({emission_reductions} tCO2e). High-risk project - consider risk mitigation."
+    severity: "warning"
+    applies_to: ["buffer_withholding", "emission_reductions"]
+    methodology_reference: "VCS AFOLU Non-Permanence Risk Tool"
+    description: "Flags high-risk projects requiring additional scrutiny"
+  
+  - name: "storage_emissions_check"
+    rule: "storage_emissions < baseline_emissions * 0.15"
+    error_message: "Storage emissions ({storage_emissions} tCO2e) exceed 15% of baseline ({baseline_emissions} tCO2e). Review storage efficiency."
+    severity: "warning"
+    applies_to: ["storage_emissions", "baseline_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Flags inefficient storage operations"
+  
+  - name: "transport_emissions_check"
+    rule: "transport_emissions < baseline_emissions * 0.1"
+    error_message: "Transport emissions ({transport_emissions} tCO2e) exceed 10% of baseline ({baseline_emissions} tCO2e). Review transport logistics."
+    severity: "warning"
+    applies_to: ["transport_emissions", "baseline_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Flags inefficient transport operations"
+  
+  - name: "energy_emissions_check"
+    rule: "energy_emissions < baseline_emissions * 0.2"
+    error_message: "Energy emissions ({energy_emissions} tCO2e) exceed 20% of baseline ({baseline_emissions} tCO2e). Review energy efficiency."
+    severity: "warning"
+    applies_to: ["energy_emissions", "baseline_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Flags high energy consumption"
+  
+  # ---------------------------------------------------------------------------
+  # INFO RULES - Informational Only (severity: info)
+  # ---------------------------------------------------------------------------
+  
+  - name: "high_emission_reduction_rate"
+    rule: "emission_reductions > baseline_emissions * 0.8"
+    error_message: "Excellent emission reduction rate: {emission_reductions} tCO2e (>80% reduction from baseline). Project demonstrates best-in-class performance."
+    severity: "info"
+    applies_to: ["emission_reductions", "baseline_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for high-performing projects"
+  
+  - name: "low_buffer_rate"
+    rule: "buffer_withholding < emission_reductions * 0.1"
+    error_message: "Low buffer rate ({buffer_withholding} tCO2e, <10%). Project demonstrates low permanence risk."
+    severity: "info"
+    applies_to: ["buffer_withholding", "emission_reductions"]
+    methodology_reference: "VCS AFOLU Non-Permanence Risk Tool"
+    description: "Positive feedback for low-risk projects"
+  
+  - name: "zero_leakage_achievement"
+    rule: "leakage_emissions == 0"
+    error_message: "Zero leakage emissions detected. Excellent project design with minimal outside-project impacts."
+    severity: "info"
+    applies_to: ["leakage_emissions"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for zero-leakage projects"
+  
+  - name: "high_co2_purity_achievement"
+    rule: "co2_purity >= 99"
+    error_message: "Excellent CO2 purity ({co2_purity}%) achieved. This enhances storage permanence and reduces contamination risks."
+    severity: "info"
+    applies_to: ["co2_purity"]
+    methodology_reference: "Best Practice"
+    description: "Positive feedback for high-quality CO2 streams"
+
+# ============================================================================
+# END OF VERRA VCS METHODOLOGY SCHEMA
+# ============================================================================
+
+
+
+

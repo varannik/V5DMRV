@@ -1,0 +1,8 @@
+[
+  { "ParameterKey": "Environment", "ParameterValue": "staging" },
+  { "ParameterKey": "SystemName", "ParameterValue": "minrv" },
+  { "ParameterKey": "BaseDomain", "ParameterValue": "minrv.4401.earth" },
+  { "ParameterKey": "AppSubdomain", "ParameterValue": "staging-app" },
+  { "ParameterKey": "ApiSubdomain", "ParameterValue": "staging-api" },
+  { "ParameterKey": "HostedZoneId", "ParameterValue": "REPLACE_WITH_ROUTE53_HOSTED_ZONE_ID" }
+]

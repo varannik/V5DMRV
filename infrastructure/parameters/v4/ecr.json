@@ -1,0 +1,5 @@
+[
+  { "ParameterKey": "Environment", "ParameterValue": "v4" },
+  { "ParameterKey": "SystemName", "ParameterValue": "minrv" },
+  { "ParameterKey": "EnableLifecyclePolicy", "ParameterValue": "false" }
+]

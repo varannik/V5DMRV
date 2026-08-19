@@ -1,0 +1,208 @@
+import pgPool from '../config/db.js';
+import logger from '../logger.js';
+
+class VisualizationService {
+  // All Flow Metrics (Single API)
+  async getAllFlowMetrics(tenantId, projectId, startDate, endDate, subprojectId = null) {
+    const client = await pgPool.connect();
+    try {
+      const query = `
+        SELECT 
+          datetime,
+          co2_flowrate_kg_hr,
+          water_flowrate_m3_hr,
+          liquid_tracer_flowrate_l_hr,
+          total_energy_kwh,
+          co2_purity_percentage
+        FROM s3_data
+        WHERE tenant_id = $1 
+          AND project_id = $2
+          AND datetime >= $3
+          AND datetime <= $4
+          ${subprojectId ? 'AND subproject_id = $5' : ''}
+        ORDER BY datetime ASC
+      `;
+
+      const params = subprojectId
+        ? [tenantId, projectId, startDate, endDate, subprojectId]
+        : [tenantId, projectId, startDate, endDate];
+
+      const result = await client.query(query, params);
+      const co2Flowrate = [];
+      const waterFlowrate = [];
+      const liquidTracer = [];
+      const energy = [];
+      const co2Purity = [];
+
+      result.rows.forEach(row => {
+        co2Flowrate.push({
+          timestamp: row.datetime,
+          value: parseFloat(row.co2_flowrate_kg_hr) || 0,
+        });
+        waterFlowrate.push({
+          timestamp: row.datetime,
+          value: parseFloat(row.water_flowrate_m3_hr) || 0,
+        });
+        liquidTracer.push({
+          timestamp: row.datetime,
+          value: parseFloat(row.liquid_tracer_flowrate_l_hr) || 0,
+        });
+        energy.push({
+          timestamp: row.datetime,
+          value: parseFloat(row.total_energy_kwh) || 0,
+        });
+        co2Purity.push({
+          timestamp: row.datetime,
+          value: parseFloat(row.co2_purity_percentage) || 0,
+        });
+      });
+
+      return {
+        co2Flowrate,
+        waterFlowrate,
+        liquidTracer,
+        energy,
+        co2Purity,
+      };
+    } catch (error) {
+      logger.error(`[Service] getAllFlowMetrics error: ${error.message}`);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  // All Pressure Metrics (Single API)
+  async getAllPressureMetrics(tenantId, projectId, startDate, endDate, subprojectId = null) {
+  const client = await pgPool.connect();
+  try {
+    const query = `
+      SELECT 
+        datetime,
+        injection_pressure_bar,
+        hasa4_tubing_pressure_bar,
+        hasa4_annulus_pressure_bar
+      FROM s3_data
+      WHERE tenant_id = $1 
+        AND project_id = $2
+        AND datetime >= $3
+        AND datetime <= $4
+        ${subprojectId ? 'AND subproject_id = $5' : ''}
+      ORDER BY datetime ASC
+    `;
+
+    const params = subprojectId
+      ? [tenantId, projectId, startDate, endDate, subprojectId]
+      : [tenantId, projectId, startDate, endDate];
+
+    const result = await client.query(query, params);
+
+    const injectionPressure = [];
+    const tubingPressure = [];
+    const annulusPressure = [];
+
+    // Initialize totals and counts
+    let totalInjectionPressure = 0;
+    let totalTubingPressure = 0;
+    let totalAnnulusPressure = 0;
+    let injectionCount = 0;
+    let tubingCount = 0;
+    let annulusCount = 0;
+
+    result.rows.forEach(row => {
+      const injectionValue = parseFloat(row.injection_pressure_bar);
+      const tubingValue = parseFloat(row.hasa4_tubing_pressure_bar);
+      const annulusValue = parseFloat(row.hasa4_annulus_pressure_bar);
+
+      if (!isNaN(injectionValue) && injectionValue !== 0) {
+        injectionPressure.push({
+          timestamp: row.datetime,
+          value: injectionValue,
+        });
+        totalInjectionPressure += injectionValue;
+        injectionCount++;
+      }
+
+      if (!isNaN(tubingValue) && tubingValue !== 0) {
+        tubingPressure.push({
+          timestamp: row.datetime,
+          value: tubingValue,
+        });
+        totalTubingPressure += tubingValue;
+        tubingCount++;
+      }
+
+      if (!isNaN(annulusValue) && annulusValue !== 0) {
+        annulusPressure.push({
+          timestamp: row.datetime,
+          value: annulusValue,
+        });
+        totalAnnulusPressure += annulusValue;
+        annulusCount++;
+      }
+    });
+
+    return {
+      injectionPressure: {
+        data: injectionPressure,
+        average: injectionCount > 0 ? (totalInjectionPressure / injectionCount).toFixed(2) : 0,
+        count: injectionCount,
+      },
+      tubingPressure: {
+        data: tubingPressure,
+        average: tubingCount > 0 ? (totalTubingPressure / tubingCount).toFixed(2) : 0,
+        count: tubingCount,
+      },
+      annulusPressure: {
+        data: annulusPressure,
+        average: annulusCount > 0 ? (totalAnnulusPressure / annulusCount).toFixed(2) : 0,
+        count: annulusCount,
+      },
+    };
+  } catch (error) {
+    logger.error(`[Service] getAllPressureMetrics error: ${error.message}`);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+
+  async getRecordStatistics(tenantId, projectId, startDate, endDate, subprojectId = null) {
+    const client = await pgPool.connect();
+    try {
+      const query = `
+        SELECT 
+          COUNT(*) as total_records
+        FROM s3_data
+        WHERE tenant_id = $1 
+          AND project_id = $2
+          AND datetime >= $3
+          AND datetime <= $4
+          ${subprojectId ? 'AND subproject_id = $5' : ''}
+      `;
+
+      const params = subprojectId
+        ? [tenantId, projectId, startDate, endDate, subprojectId]
+        : [tenantId, projectId, startDate, endDate];
+
+      const result = await client.query(query, params);
+      
+      const totalRecords = parseInt(result.rows[0].total_records) || 0;
+
+      return {
+        totalRecords,
+        processedRecords: totalRecords, 
+        anomaliesDetected: null, 
+        complianceRate: null,
+      };
+    } catch (error) {
+      logger.error(`[Service] getRecordStatistics error: ${error.message}`);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+}
+
+export default new VisualizationService();

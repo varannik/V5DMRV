@@ -1,0 +1,410 @@
+/* Modern Glassy Buttons */
+.primaryButton {
+  height: 48px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: white !important;
+  padding: 0 24px !important;
+  box-shadow: 
+    0 8px 32px rgba(249, 115, 22, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transform: translateY(0) !important;
+}
+
+.primaryButton:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 
+    0 12px 40px rgba(249, 115, 22, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.primaryButton:active {
+  transform: translateY(0) !important;
+  box-shadow: 
+    0 4px 16px rgba(249, 115, 22, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.primaryButton::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.primaryButton:hover::before {
+  left: 100%;
+}
+
+.verifyButton {
+  height: 54px !important;
+  border-radius: 27px !important; /* Pill shape */
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%) !important;
+  border: none !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  color: white !important;
+  padding: 0 32px !important;
+  box-shadow: 0 10px 25px rgba(249, 115, 22, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+
+.verifyButton:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 15px 30px rgba(249, 115, 22, 0.4) !important;
+}
+
+.verifyButton:active {
+  transform: translateY(-1px) scale(0.98) !important;
+}
+
+.verifyButton::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s;
+}
+
+.verifyButton:hover::after {
+  left: 100%;
+}
+
+.continueButton {
+  height: 60px !important;
+  border-radius: 30px !important; /* Pill shape */
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%) !important;
+  border: none !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
+  color: white !important;
+  padding: 0 40px !important;
+  box-shadow: 0 12px 30px rgba(249, 115, 22, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: 40px auto 0 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.2px !important;
+}
+
+.continueButton:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+  transform: translateY(-4px) scale(1.03) !important;
+  box-shadow: 0 20px 40px rgba(249, 115, 22, 0.4) !important;
+}
+
+.continueButton:active {
+  transform: translateY(-1px) scale(0.98) !important;
+}
+
+
+/* Modern Shapes & Enhancements */
+.modernCard {
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 32px !important;
+  padding: clamp(24px, 5vw, 48px) !important;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  animation: slideUp 0.6s ease-out backwards;
+}
+
+.modernCard:hover {
+  box-shadow: 
+    0 25px 80px rgba(0, 0, 0, 0.06),
+    0 4px 16px rgba(0, 0, 0, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.cardDecoration {
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cardDecorationAlt {
+  position: absolute;
+  bottom: -50px;
+  left: -50px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.inputWrapper {
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.04);
+  border-radius: 20px;
+  padding: 8px;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.inputWrapper:focus-within {
+  border-color: #f97316;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+}
+
+.registryTile {
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.04);
+  border-radius: 24px;
+  padding: 24px;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.registryTile:hover {
+  transform: translateY(-8px);
+  border-color: rgba(249, 115, 22, 0.3);
+  box-shadow: 0 12px 32px rgba(249, 115, 22, 0.08);
+}
+
+.registryTile.selected {
+  border-color: #f97316;
+  background: linear-gradient(135deg, #fff 0%, rgba(249, 115, 22, 0.02) 100%);
+  box-shadow: 0 12px 32px rgba(249, 115, 22, 0.12);
+}
+
+.registryTile.selected .iconBox {
+  background: #f97316;
+  color: white;
+  transform: scale(1.1);
+}
+
+.iconBox {
+  width: 54px;
+  height: 54px;
+  background: #f8fafc;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #64748b;
+  transition: all 0.3s ease;
+}
+
+.methodologyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+
+.methodologyCard {
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 24px;
+  padding: 24px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.methodologyCard:hover {
+  background: #ffffff;
+  border-color: rgba(249, 115, 22, 0.3);
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(249, 115, 22, 0.08);
+}
+
+.methodologyCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.methodologyCard:hover::after {
+  opacity: 1;
+}
+
+.methodologyCard.selected {
+  border-color: #f97316;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(249, 115, 22, 0.03) 100%);
+  box-shadow: 0 20px 50px rgba(249, 115, 22, 0.12);
+  transform: translateY(-8px) scale(1.02);
+}
+
+.methodologyCard.selected .iconBox {
+  background: #f97316;
+  color: white;
+  box-shadow: 0 8px 16px rgba(249, 115, 22, 0.3);
+  transform: rotate(5deg) scale(1.1);
+}
+
+.methodologyCard.selected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f97316, #fb923c);
+  z-index: 2;
+}
+
+.iconBox {
+  width: 56px;
+  height: 56px;
+  background: #f1f5f9;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: #475569;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1;
+}
+
+.methodologyContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 1;
+}
+
+.methodologyName {
+  font-weight: 800;
+  font-size: 16px;
+  color: #1e293b;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+}
+
+.methodologyCode {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.checkBadge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f97316;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+  color: white;
+  font-size: 16px;
+  z-index: 2;
+  animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+
+/* Animations */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

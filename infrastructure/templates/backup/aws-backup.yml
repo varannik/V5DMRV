@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: AWS Backup vaults and plans for Aurora, EFS, and S3.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  BackupVault:
+    Type: AWS::Backup::BackupVault
+    Properties:
+      BackupVaultName: !Sub '${SystemName}-${Environment}-vault'
+      EncryptionKeyArn: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  BackupPlan:
+    Type: AWS::Backup::BackupPlan
+    Properties:
+      BackupPlan:
+        BackupPlanName: !Sub '${SystemName}-${Environment}-plan'
+        BackupPlanRule:
+          - RuleName: DailyRetention35d
+            TargetBackupVault: !Ref BackupVault
+            ScheduleExpression: cron(0 2 * * ? *)
+            Lifecycle:
+              DeleteAfterDays: 35
+          - RuleName: MonthlyRetention12m
+            TargetBackupVault: !Ref BackupVault
+            ScheduleExpression: cron(0 3 1 * ? *)
+            Lifecycle:
+              DeleteAfterDays: 365
+
+Outputs:
+  BackupVaultName:
+    Value: !Ref BackupVault
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-BackupVaultName'

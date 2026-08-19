@@ -1,0 +1,876 @@
+/* Raw monitoring data pipeline — upload → map → validate → review → apply.
+   Matches the V3 glass/orange language in v3.module.css. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Pipeline spine ───────────────────────────────────────────────── */
+
+.pipeline {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  padding: 20px 16px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(10, 22, 34, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.pipelineNode {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  cursor: default;
+  font: inherit;
+  text-align: center;
+}
+
+.pipelineNodeClickable {
+  cursor: pointer;
+}
+
+.pipelineNodeClickable:hover .pipelineDot {
+  transform: scale(1.08);
+}
+
+/* Connector line runs behind the dots, left half and right half per node. */
+.pipelineNode::before,
+.pipelineNode::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  height: 2px;
+  background: rgba(10, 22, 34, 0.1);
+  z-index: 0;
+}
+
+.pipelineNode::before {
+  left: 0;
+  right: 50%;
+}
+
+.pipelineNode::after {
+  left: 50%;
+  right: 0;
+}
+
+.pipelineNode:first-child::before,
+.pipelineNode:last-child::after {
+  display: none;
+}
+
+.pipelineNodeDone::before,
+.pipelineNodeDone::after,
+.pipelineNodeActive::before {
+  background: linear-gradient(90deg, #fb923c 0%, #f97316 100%);
+}
+
+.pipelineDot {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(10, 22, 34, 0.4);
+  background: #fff;
+  border: 2px solid rgba(10, 22, 34, 0.12);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.pipelineDotDone {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%);
+}
+
+.pipelineDotActive {
+  color: #c2410c;
+  border-color: #ff6b35;
+  background: #fff7ed;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+}
+
+.pipelineDotBlocked {
+  color: #991b1b;
+  border-color: rgba(153, 27, 27, 0.35);
+  background: #fee2e2;
+}
+
+.pipelineLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(10, 22, 34, 0.55);
+  line-height: 1.3;
+}
+
+.pipelineLabelActive {
+  color: #0a1622;
+}
+
+.pipelineCount {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Generic stage panel ──────────────────────────────────────────── */
+
+.panel {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(10, 22, 34, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0a1622;
+  margin: 0 0 4px;
+}
+
+.panelHint {
+  font-size: 12px;
+  color: rgba(10, 22, 34, 0.5);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(10, 22, 34, 0.4);
+  margin: 0 0 10px;
+}
+
+.stageActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(10, 22, 34, 0.06);
+}
+
+.stageActionsSpacer {
+  flex: 1;
+}
+
+/* ── Dropzone ─────────────────────────────────────────────────────── */
+
+.dropzone :global(.ant-upload-drag) {
+  border-radius: 16px;
+  border: 1px dashed rgba(249, 115, 22, 0.35);
+  background: rgba(255, 255, 255, 0.6);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.dropzone :global(.ant-upload-drag:hover),
+.dropzone :global(.ant-upload-drag-hover) {
+  border-style: solid;
+  border-color: #f97316;
+  background: rgba(255, 247, 237, 0.9);
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25);
+}
+
+.dropzoneInner {
+  padding: 28px 20px;
+}
+
+.dropzoneIcon {
+  font-size: 34px;
+  color: #f97316;
+  margin-bottom: 12px;
+}
+
+.dropzoneTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a1622;
+  margin: 0 0 6px;
+}
+
+.dropzoneHint {
+  font-size: 12px;
+  color: rgba(10, 22, 34, 0.45);
+  margin: 0;
+}
+
+/* ── File card ────────────────────────────────────────────────────── */
+
+.fileCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(249, 115, 22, 0.2);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.06), rgba(255, 255, 255, 0.95));
+}
+
+.fileIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid rgba(249, 115, 22, 0.2);
+}
+
+.fileBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0a1622;
+  word-break: break-all;
+  margin: 0 0 6px;
+}
+
+.fileMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: rgba(10, 22, 34, 0.55);
+}
+
+.fileMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fileMetaValue {
+  font-weight: 600;
+  color: #0a1622;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Period fit bar ───────────────────────────────────────────────── */
+
+.periodFit {
+  margin-top: 18px;
+}
+
+.periodFitTrack {
+  position: relative;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(10, 22, 34, 0.05);
+  border: 1px solid rgba(10, 22, 34, 0.07);
+  overflow: hidden;
+}
+
+.periodFitCoverage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  opacity: 0.85;
+}
+
+.periodFitOutside {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(153, 27, 27, 0.35),
+    rgba(153, 27, 27, 0.35) 5px,
+    rgba(153, 27, 27, 0.15) 5px,
+    rgba(153, 27, 27, 0.15) 10px
+  );
+}
+
+.periodFitAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.periodFitReadout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 12px;
+  color: rgba(10, 22, 34, 0.65);
+}
+
+.periodFitStrong {
+  font-weight: 700;
+  color: #0a1622;
+}
+
+.periodFitLegend {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.5);
+}
+
+.periodFitLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.periodFitSwatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.periodFitSwatchIn {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+}
+
+.periodFitSwatchOut {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(153, 27, 27, 0.35),
+    rgba(153, 27, 27, 0.35) 4px,
+    rgba(153, 27, 27, 0.15) 4px,
+    rgba(153, 27, 27, 0.15) 8px
+  );
+}
+
+.periodFitSwatchPeriod {
+  background: rgba(10, 22, 34, 0.08);
+  border: 1px solid rgba(10, 22, 34, 0.12);
+}
+
+/* ── Batch list ───────────────────────────────────────────────────── */
+
+.batchList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batchItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(10, 22, 34, 0.08);
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.batchItem:hover {
+  border-color: rgba(249, 115, 22, 0.3);
+  background: rgba(249, 115, 22, 0.04);
+}
+
+.batchItemActive {
+  border-color: rgba(249, 115, 22, 0.45);
+  background: rgba(249, 115, 22, 0.06);
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.08);
+}
+
+.batchItemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.batchItemName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a1622;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.batchItemMeta {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.45);
+  margin-top: 2px;
+}
+
+/* ── Mapping table ────────────────────────────────────────────────── */
+
+.mapTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.mapTable th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(10, 22, 34, 0.4);
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(10, 22, 34, 0.08);
+  white-space: nowrap;
+}
+
+.mapTable td {
+  padding: 10px;
+  border-bottom: 1px solid rgba(10, 22, 34, 0.05);
+  vertical-align: top;
+}
+
+.mapTableScroll {
+  overflow-x: auto;
+}
+
+.mapRowIgnored td {
+  opacity: 0.45;
+}
+
+.mapColName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0a1622;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  word-break: break-all;
+}
+
+.mapColSamples {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.45);
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.mapColStats {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.4);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.chipName {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+.chipUnit {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.25);
+}
+
+.chipNone {
+  color: rgba(10, 22, 34, 0.5);
+  background: rgba(10, 22, 34, 0.04);
+  border-color: rgba(10, 22, 34, 0.12);
+}
+
+.chipConverted {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.chipProvenance {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: rgba(249, 115, 22, 0.3);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.chipProvenance:hover {
+  background: #ffedd5;
+}
+
+/* ── Readiness footer ─────────────────────────────────────────────── */
+
+.readinessFooter {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(10, 22, 34, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.readinessChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(10, 22, 34, 0.1);
+  background: rgba(10, 22, 34, 0.03);
+  color: rgba(10, 22, 34, 0.65);
+}
+
+.readinessChipComplete {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: rgba(22, 163, 74, 0.25);
+}
+
+.readinessChipPartial {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.25);
+}
+
+/* ── DQ result panel ──────────────────────────────────────────────── */
+
+.dqKpiRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dqKpi {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(10, 22, 34, 0.06);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dqKpiLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(10, 22, 34, 0.4);
+}
+
+.dqKpiValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a1622;
+  font-variant-numeric: tabular-nums;
+}
+
+.dqDimensionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.dqDimension {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(10, 22, 34, 0.06);
+}
+
+.dqDimensionName {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(10, 22, 34, 0.5);
+  text-transform: capitalize;
+  margin-bottom: 4px;
+}
+
+.dqDimensionValue {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.violationList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.violationItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(249, 115, 22, 0.2);
+  font: inherit;
+  text-align: left;
+}
+
+.violationItemClickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.violationItemClickable:hover {
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.violationBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.violationName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a1622;
+}
+
+.violationMeta {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.5);
+  margin-top: 2px;
+}
+
+.laneBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.laneBadgeLocal {
+  color: rgba(10, 22, 34, 0.6);
+  background: rgba(10, 22, 34, 0.05);
+  border: 1px solid rgba(10, 22, 34, 0.12);
+}
+
+.laneBadgeRemote {
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+
+/* ── Sparkline + aggregate review ─────────────────────────────────── */
+
+.sparkline {
+  display: block;
+  overflow: visible;
+}
+
+.sparklineFill {
+  fill: rgba(249, 115, 22, 0.12);
+}
+
+.sparklineStroke {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sparklineEmpty {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.35);
+}
+
+.aggValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a1622;
+  font-variant-numeric: tabular-nums;
+}
+
+.aggUnit {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.5);
+  margin-left: 4px;
+}
+
+.aggStats {
+  font-size: 11px;
+  color: rgba(10, 22, 34, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+}
+
+/* ── Apply stage ──────────────────────────────────────────────────── */
+
+.applyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.applyCard {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(10, 22, 34, 0.08);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.applyCardComplete {
+  border-color: rgba(22, 163, 74, 0.25);
+  background: #f0fdf4;
+}
+
+.applyCardName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a1622;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.applyCardCounts {
+  font-size: 12px;
+  color: rgba(10, 22, 34, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.applyCardBar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(10, 22, 34, 0.08);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.applyCardBarFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fb923c 0%, #f97316 100%);
+}
+
+/* ── Provenance chip (shown on Components / Datapoints tabs) ─────── */
+
+.provChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.provChipPass {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+}
+
+.provChipWarn {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.26);
+}
+
+@media (max-width: 900px) {
+  .pipeline {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 14px;
+  }
+
+  .pipelineNode {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .pipelineNode::before,
+  .pipelineNode::after {
+    display: none;
+  }
+
+  .dqKpiRow {
+    grid-template-columns: 1fr;
+  }
+}

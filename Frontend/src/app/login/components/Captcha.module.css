@@ -1,0 +1,39 @@
+.captchaContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  background-color: #e0e7f4;
+  font-family: "Inter", sans-serif;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  margin-bottom: 10px;
+}
+
+.captchaBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* background: #f5f7fa; */
+
+  :global(#reload_href) {
+    display: none !important;
+  }
+}
+
+.captchaBox canvas {
+  border-radius: 6px;
+  background: #346ee9 !important;
+  color: #0055ff !important;
+}
+
+.reloadIcon {
+  cursor: pointer;
+  color: #0055ff;
+  transition: transform 0.2s ease;
+}
+
+.reloadIcon:hover {
+  transform: rotate(90deg);
+}

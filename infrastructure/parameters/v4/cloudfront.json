@@ -1,0 +1,7 @@
+[
+  { "ParameterKey": "Environment", "ParameterValue": "v4" },
+  { "ParameterKey": "SystemName", "ParameterValue": "minrv" },
+  { "ParameterKey": "CustomDomainName", "ParameterValue": "" },
+  { "ParameterKey": "AcmCertificateArn", "ParameterValue": "" },
+  { "ParameterKey": "UseManagedCloudFrontPolicies", "ParameterValue": "false" }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "v4"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "GitHubOrg",
+    "ParameterValue": "4401digitalisation"
+  },
+  {
+    "ParameterKey": "GitHubRepo",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "DeployBranch",
+    "ParameterValue": "v2"
+  }
+]

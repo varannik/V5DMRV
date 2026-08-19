@@ -1,0 +1,156 @@
+/* Variables */
+.container {
+  --primary-color: #1890ff;
+  --error-color: #ff4d4f;
+  --warning-color: #faad14;
+  --success-color: #52c41a;
+  --text-color: #262626;
+  --text-secondary: #8c8c8c;
+  --border-color: #f0f0f0;
+  --background-light: #fafafa;
+  --border-radius: 6px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+
+  margin-top: 20px;
+}
+
+/* Container */
+.container {
+  background: #fff;
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+}
+
+/* Header */
+.header {
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--spacing-md);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Stats Section */
+.stats {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.statCard {
+  background: var(--background-light);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--error-color);
+}
+
+.statLabel {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* Table Container */
+.tableContainer {
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+/* Table */
+.table {
+  width: 100%;
+}
+
+.tableHeader {
+  background: var(--background-light);
+}
+
+.tableHeader th {
+  padding: var(--spacing-sm);
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tableRow {
+  transition: background-color 0.2s ease;
+}
+
+.tableRow:hover {
+  background: var(--background-light);
+}
+
+.tableCell {
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Severity Badge */
+.severityBadge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.severityCritical {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: var(--error-color);
+}
+
+.severityWarning {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  color: var(--warning-color);
+}
+
+/* Value Cell */
+.valueCell {
+  font-family: 'Monaco', 'Consolas', monospace;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+/* Message Cell */
+.messageCell {
+  color: var(--text-secondary);
+  max-width: 300px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-md);
+  }
+  
+  .stats {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+  
+  .tableContainer {
+    overflow-x: auto;
+  }
+}

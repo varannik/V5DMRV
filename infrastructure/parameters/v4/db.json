@@ -1,0 +1,18 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "v4"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "DatabaseName",
+    "ParameterValue": "minrv_v4"
+  },
+  {
+    "ParameterKey": "EngineVersion",
+    "ParameterValue": "16.8"
+  }
+]

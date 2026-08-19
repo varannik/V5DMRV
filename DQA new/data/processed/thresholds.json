@@ -1,0 +1,38 @@
+{
+  "CO2_FLOW_RATE": {
+    "Low-Low": 0,
+    "Low": 5,
+    "High": 75,
+    "High-High": 114.00930732488547
+  },
+  "WATER_FLOW_RATE": {
+    "Low-Low": 0,
+    "Low": 0.5,
+    "High": 1.8,
+    "High-High": 2.2
+  },
+  "LIQUID_TRACER_FLOW_RATE": {
+    "Low-Low": 0,
+    "Low": 0.05,
+    "High": 0.65,
+    "High-High": 0.8
+  },
+  "HASA-4_TUBING_PRESSURE": {
+    "Low-Low": 0,
+    "Low": 20,
+    "High": 48.13726309272941,
+    "High-High": 40
+  },
+  "WATER_TO_CO2_RATIO": {
+    "Low-Low": 24,
+    "Low": 25,
+    "High": 35,
+    "High-High": 36
+  },
+  "HASA-4_ANNULUS_PRESSURE": {
+    "Low-Low": -0.015674867188753917,
+    "Low": -0.01,
+    "High": 0.01,
+    "High-High": 0.02
+  }
+}

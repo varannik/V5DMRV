@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Cognito Pre Token Generation trigger to inject tenant_id and roles claims.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  TokenEnrichmentRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DeadLetterQueueAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sqs:SendMessage
+                Resource: !GetAtt TokenEnrichmentDlq.Arn
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:GenerateDataKey
+                Resource: !ImportValue
+                  Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  TokenEnrichmentDlq:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${SystemName}-${Environment}-pre-token-dlq'
+      MessageRetentionPeriod: 1209600
+      KmsMasterKeyId: !ImportValue
+        Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+
+  TokenEnrichmentFunction:
+    Type: AWS::Lambda::Function
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_115
+            comment: Reserved concurrency not set; dev account pool must keep 10+ unreserved executions
+          - id: CKV_AWS_117
+            comment: Cognito pre-token trigger has no VPC dependencies; VPC would add cold-start latency without benefit
+    Properties:
+      FunctionName: !Sub '${SystemName}-${Environment}-v2-pre-token-enrichment'
+      Runtime: nodejs24.x
+      Handler: index.handler
+      Role: !GetAtt TokenEnrichmentRole.Arn
+      Timeout: 10
+      DeadLetterConfig:
+        TargetArn: !GetAtt TokenEnrichmentDlq.Arn
+      Code:
+        ZipFile: |
+          exports.handler = async (event) => {
+            const attrs = event.request.userAttributes || {};
+            const tenantId = attrs['custom:tenant_id'] || attrs.tenant_id || 'unknown';
+            const groups = event.request.groupConfiguration?.groupsToOverride || [];
+            const roles = Array.isArray(groups) ? groups : [];
+            event.response = {
+              claimsOverrideDetails: {
+                claimsToAddOrOverride: {
+                  tenant_id: tenantId,
+                  roles: JSON.stringify(roles),
+                  email: attrs.email || ''
+                }
+              }
+            };
+            return event;
+          };
+
+Outputs:
+  PreTokenFunctionArn:
+    Value: !GetAtt TokenEnrichmentFunction.Arn
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-PreTokenFunctionArn'

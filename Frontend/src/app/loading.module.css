@@ -1,0 +1,262 @@
+.splashContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #fef3e6 0%, #fff7ed 50%, #fef3e6 100%);
+  overflow: hidden;
+  z-index: 9999;
+}
+
+/* Animated Background */
+.backgroundAnimation {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.circle1,
+.circle2,
+.circle3 {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.15;
+  animation: float 20s infinite ease-in-out;
+}
+
+.circle1 {
+  width: 400px;
+  height: 400px;
+  background: linear-gradient(135deg, #df7626, #f97316);
+  top: -200px;
+  left: -200px;
+  animation-delay: 0s;
+}
+
+.circle2 {
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, #f97316, #fb923c);
+  bottom: -150px;
+  right: -150px;
+  animation-delay: 3s;
+}
+
+.circle3 {
+  width: 250px;
+  height: 250px;
+  background: linear-gradient(135deg, #fb923c, #fdba74);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation-delay: 6s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0) scale(1);
+  }
+  33% {
+    transform: translateY(-30px) translateX(20px) scale(1.1);
+  }
+  66% {
+    transform: translateY(20px) translateX(-20px) scale(0.9);
+  }
+}
+
+/* Main Content */
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Logo */
+.logoContainer {
+  margin-bottom: 20px;
+}
+
+.logo {
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(223, 118, 38, 0.15),
+              0 0 0 1px rgba(223, 118, 38, 0.1);
+  animation: logoFloat 3s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.logoSvg {
+  width: 80px;
+  height: 80px;
+}
+
+.logoCircle {
+  stroke-dasharray: 283;
+  stroke-dashoffset: 283;
+  animation: drawCircle 2s ease-in-out infinite;
+}
+
+@keyframes drawCircle {
+  0% {
+    stroke-dashoffset: 283;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -283;
+  }
+}
+
+.logoPath {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawPath 2s ease-in-out infinite;
+}
+
+@keyframes drawPath {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Brand Name */
+.brandName {
+  font-size: 48px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.brandAccent {
+  background: linear-gradient(135deg, #df7626 0%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.tagline {
+  font-size: 14px;
+  color: #6b7280;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Loading Text */
+.loadingText {
+  margin-top: 32px;
+  font-size: 16px;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dots {
+  display: inline-block;
+  width: 24px;
+  text-align: left;
+  color: #df7626;
+  font-weight: bold;
+}
+
+/* Progress Bar */
+.progressBar {
+  width: 280px;
+  height: 4px;
+  background: rgba(223, 118, 38, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #df7626, #f97316, #fb923c);
+  border-radius: 4px;
+  animation: progress 2s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(223, 118, 38, 0.3);
+}
+
+@keyframes progress {
+  0% {
+    width: 0%;
+  }
+  50% {
+    width: 70%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* Version Info */
+.version {
+  margin-top: 24px;
+  font-size: 12px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .logoSvg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .brandName {
+    font-size: 36px;
+  }
+
+  .tagline {
+    font-size: 12px;
+  }
+
+  .progressBar {
+    width: 220px;
+  }
+}
+
+

@@ -1,0 +1,477 @@
+"use client";
+
+import { Form, Input, Button, Typography, notification, Modal } from "antd";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import styles from "./login.module.css";
+import NextLink from "next/link";
+import LoginAnimation from "./components/LoginAnimation";
+import { useAuth } from "@/context/AuthContext";
+import {
+  PostLogin,
+  PostForgotPassword,
+  PostResetPassword,
+} from "../services/api/login";
+import { useAppContext } from "@/context/AppContext";
+const { Title, Text } = Typography;
+
+interface LoginValues {
+  email: string;
+  password: string;
+}
+
+interface ForgotPasswordValues {
+  email: string;
+}
+
+interface ResetPasswordValues {
+  code: string;
+  newPassword: string;
+}
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+
+  // Forgot password states
+  const [forgotPasswordModalVisible, setForgotPasswordModalVisible] =
+    useState(false);
+  const [resetPasswordModalVisible, setResetPasswordModalVisible] =
+    useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const [api, contextHolder] = notification.useNotification();
+  const { setCurrent, setFormSaved, setNavigateFrom } = useAppContext();
+
+  useEffect(() => {
+    setCurrent(0);
+    setNavigateFrom("");
+    setFormSaved(false);
+  }, []);
+
+  const onFinish = async (values: LoginValues) => {
+    setLoading(true);
+
+    try {
+      const res = await PostLogin(values);
+
+      api.success({
+        message: res?.message,
+        placement: "topRight",
+        duration: 5,
+      });
+
+      login(res);
+      router.push("/process");
+    } catch (err: any) {
+      api.error({
+        message: err?.message,
+        placement: "topRight",
+        duration: 3,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle forgot password - Step 1: Send OTP
+  const handleForgotPassword = async (values: ForgotPasswordValues) => {
+    setOtpLoading(true);
+
+    try {
+      const data = await PostForgotPassword({ email: values.email });
+
+      api.success({
+        message: data?.message || "OTP sent successfully",
+        placement: "topRight",
+        duration: 3,
+      });
+
+      setForgotEmail(values.email);
+      setForgotPasswordModalVisible(false);
+      setResetPasswordModalVisible(true);
+    } catch (err: any) {
+      api.error({
+        message: err?.message || "Failed to send OTP",
+        placement: "topRight",
+        duration: 3,
+      });
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  // Handle reset password - Step 2: Reset with OTP
+  const handleResetPassword = async (values: ResetPasswordValues) => {
+    setResetLoading(true);
+
+    try {
+      const data = await PostResetPassword({
+        email: forgotEmail,
+        code: values.code,
+        newPassword: values.newPassword,
+      });
+
+      api.success({
+        message: data?.message || "Password reset successfully",
+        placement: "topRight",
+        duration: 3,
+      });
+
+      setResetPasswordModalVisible(false);
+      setForgotEmail("");
+    } catch (err: any) {
+      api.error({
+        message: err?.message || "Failed to reset password",
+        placement: "topRight",
+        duration: 3,
+      });
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  return (
+    <div className={styles.container}>
+      {contextHolder}
+      <titl> | Login</title>
+
+      {/* Animated Background Elements */}
+      <div className={styles.animatedBg}>
+        <div className={styles.floatingShape1}></div>
+        <div className={styles.floatingShape2}></div>
+        <div className={styles.floatingShape3}></div>
+        <div className={styles.floatingShape4}></div>
+        <div className={styles.floatingShape5}></div>
+      </div>
+
+      <div className={styles.left1}>
+        <div className={styles.formBox}>
+          {/* Mobile Logo */}
+          <div className={styles.mobileLogo}>
+            <NextLink href="/" className={styles.mobileLogoText}>
+              Min<span>RV</span>
+            </NextLink>
+            <div className={styles.mobileTagline}>Digital MRV</div>
+          </div>
+
+          <Title level={1} className={styles.mainTitle}>
+            Welcome Back
+          </Title>
+          <div className={styles.subtext}>
+            Sign in to access your carbon tracking dashboard
+          </div>
+
+          <Form
+            name="login"
+            layout="vertical"
+            requiredMark={false}
+            onFinish={onFinish}
+            style={{ marginTop: 40 }}
+          >
+            <div className={styles.formInnerCon}>
+              <Form.Item
+                label={<span className={styles.inputLabel}>Email Address</span>}
+                name="email"
+                rules={[
+                  { required: true, message: "Please enter your email" },
+                  { type: "email", message: "Enter a valid email" },
+                ]}
+                className={styles.formItem}
+              >
+                <div
+                  className={`${styles.inputWrapper} ${
+                    emailFocused ? styles.inputFocused : ""
+                  }`}
+                >
+                  <Input
+                    size="large"
+                    placeholder="Enter your email"
+                    autoComplete="new-email"
+                    className={styles.modernInput}
+                    onFocus={() => setEmailFocused(true)}
+                    onBlur={() => setEmailFocused(false)}
+                    prefix={
+                      <svg
+                        className={styles.inputIcon}
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M3 8L10.89 13.26C11.2187 13.4793 11.6049 13.5963 12 13.5963C12.3951 13.5963 12.7813 13.4793 13.11 13.26L21 8M5 19H19C19.5304 19 20.0391 18.7893 20.4142 18.4142C20.7893 18.0391 21 17.5304 21 17V7C21 6.46957 20.7893 5.96086 20.4142 5.58579C20.0391 5.21071 19.5304 5 19 5H5C4.46957 5 3.96086 5.21071 3.58579 5.58579C3.21071 5.96086 3 6.46957 3 7V17C3 17.5304 3.21071 18.0391 3.58579 18.4142C3.96086 18.7893 4.46957 19 5 19Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    }
+                  />
+                </div>
+              </Form.Item>
+
+              <Form.Item
+                label={<span className={styles.inputLabel}>Password</span>}
+                name="password"
+                rules={[
+                  { required: true, message: "Please enter your password" },
+                ]}
+                className={styles.formItem}
+              >
+                <div
+                  className={`${styles.inputWrapper} ${
+                    passwordFocused ? styles.inputFocused : ""
+                  }`}
+                >
+                  <Input.Password
+                    placeholder="Enter your password"
+                    size="large"
+                    autoComplete="new-password"
+                    className={styles.modernInput}
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
+                    prefix={
+                      <svg
+                        className={styles.inputIcon}
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M19 11H5C3.89543 11 3 11.8954 3 13V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V13C21 11.8954 20.1046 11 19 11Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M7 11V7C7 5.67392 7.52678 4.40215 8.46447 3.46447C9.40215 2.52678 10.6739 2 12 2C13.3261 2 14.5979 2.52678 15.5355 3.46447C16.4732 4.40215 17 5.67392 17 7V11"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    }
+                  />
+                </div>
+              </Form.Item>
+
+              <div className={styles.extra}>
+                <p
+                  // type="link"
+                  className={styles.forgotLink}
+                  onClick={() => setForgotPasswordModalVisible(true)}
+                >
+                  Forgot password?
+                </p>
+              </div>
+
+              <Form.Item>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  size="large"
+                  className={styles.loginBtn}
+                  loading={loading}
+                >
+                  {loading ? "Signing in..." : "Sign In"}
+                </Button>
+              </Form.Item>
+            </div>
+          </Form>
+
+          <div className={styles.footerText}>
+            <Text>Don't have an account?</Text>{" "}
+            <NextLink href="/register" className={styles.registerLink}>
+              Create Account
+            </NextLink>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.right}>
+        <div className={styles.rightContent}>
+          <LoginAnimation />
+
+          <div className={styles.rightOverlay}>
+            <div className={styles.logoContainer}>
+              <NextLink href="/" className={styles.logoName}>
+                Min<span>RV</span>
+              </NextLink>
+            </div>
+
+            <div className={styles.brand}>
+              <strong>Digital MRV</strong>
+            </div>
+            <div className={styles.subtitle}>
+              An AI-Based Carbon Removal Platform
+            </div>
+
+            <div className={styles.featuresList}>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 2L2 7L12 12L22 7L12 2Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M2 17L12 22L22 17"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M2 12L12 17L22 12"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <span>Real-time Carbon Tracking</span>
+              </div>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <span>AI-Powered Analytics</span>
+              </div>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M9 11L12 14L22 4"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M21 12V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <span>Verified Carbon Credits</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.obj1}></div>
+      <div className={styles.obj2}></div>
+
+      {/* Forgot Password Modal - Step 1: Email Input */}
+      <Modal
+        title="Reset Password"
+        open={forgotPasswordModalVisible}
+        onCancel={() => setForgotPasswordModalVisible(false)}
+        footer={null}
+        width={400}
+      >
+        <Form
+          name="forgot-password"
+          onFinish={handleForgotPassword}
+          layout="vertical"
+        >
+          <Form.Item
+            name="email"
+            label="Email Address"
+            rules={[
+              { required: true, message: "Please enter your email" },
+              { type: "email", message: "Enter a valid email" },
+            ]}
+          >
+            <Input placeholder="Enter your email" />
+          </Form.Item>
+          <Form.Item>
+            <Button
+              className={styles.sendcodes}
+              type="primary"
+              htmlType="submit"
+              block
+              loading={otpLoading}
+            >
+              {otpLoading ? "Sending OTP..." : "Send OTP"}
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Reset Password Modal - Step 2: OTP and New Password */}
+      <Modal
+        title="Reset Password"
+        open={resetPasswordModalVisible}
+        onCancel={() => setResetPasswordModalVisible(false)}
+        footer={null}
+        width={400}
+      >
+        <Form
+          name="reset-password"
+          onFinish={handleResetPassword}
+          layout="vertical"
+        >
+          <Form.Item label="Email">
+            <Input value={forgotEmail} disabled />
+          </Form.Item>
+          <Form.Item
+            name="code"
+            label="OTP Code"
+            rules={[{ required: true, message: "Please enter the OTP" }]}
+          >
+            <Input placeholder="Enter the OTP" />
+          </Form.Item>
+          <Form.Item
+            name="newPassword"
+            label="New Password"
+            rules={[
+              { required: true, message: "Please enter your new password" },
+              { min: 8, message: "Password must be at least 8 characters" },
+            ]}
+          >
+            <Input.Password placeholder="Enter your new password" />
+          </Form.Item>
+          <Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              block
+              loading={resetLoading}
+              className={styles.sendcodes}
+            >
+              {resetLoading ? "Resetting Password..." : "Reset Password"}
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+}

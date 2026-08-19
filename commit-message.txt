@@ -1,0 +1,5 @@
+Move platform to eu-west-1 and scaffold Certify V3 workspace
+
+Switch the default AWS region from eu-central-1 (Frankfurt) to eu-west-1 (Ireland) across GitHub Actions workflows, CloudFormation environment manifests, deploy/bootstrap scripts, docs, and task-definition snapshots. Update README so Ireland is primary and Frankfurt remains the recommended DR target.
+
+Add the isolated /v3 Certify workspace: V3Shell with ledger RegistrySelector and ProjectSelector, URL-driven project context, imported Isometric projects hook, tab placeholders, and nested GHG entry/statement detail stubs. Extend AppContext with workspaceMode v3 and wire a three-way DMRV | Certify | Ledger switcher plus V3 sidebar navigation in SidebarMenu.

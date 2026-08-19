@@ -1,0 +1,334 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Multi-AZ VPC with public/private/data subnets, NAT, and VPC endpoints. Supports reusing an existing VPC / Internet Gateway when account quotas block create.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  VpcCidr:
+    Type: String
+    Default: 10.40.0.0/16
+  ExistingVpcId:
+    Type: String
+    Default: ''
+    Description: Optional. Reuse an existing VPC (skips CreateVpc). Use when VPC quota is exhausted.
+  ExistingInternetGatewayId:
+    Type: String
+    Default: ''
+    Description: Optional. Attach an existing unattached Internet Gateway instead of creating one.
+  NatGatewayMode:
+    Type: String
+    Default: Dual
+    AllowedValues: [Dual, Single, None]
+    Description: Dual=2 NAT+2 EIP (default). Single=1 NAT+1 EIP. None=no NAT (app subnets route via IGW; enable ECS AssignPublicIp).
+
+Conditions:
+  CreateVpc: !Equals [!Ref ExistingVpcId, '']
+  CreateInternetGateway: !Equals [!Ref ExistingInternetGatewayId, '']
+  UseDualNat: !Equals [!Ref NatGatewayMode, Dual]
+  UseSingleNat: !Equals [!Ref NatGatewayMode, Single]
+  UseAnyNat: !Or
+    - !Equals [!Ref NatGatewayMode, Dual]
+    - !Equals [!Ref NatGatewayMode, Single]
+  UseNoNat: !Equals [!Ref NatGatewayMode, None]
+
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Condition: CreateVpc
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-vpc'
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Condition: CreateInternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-igw'
+
+  VPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !If
+        - CreateInternetGateway
+        - !Ref InternetGateway
+        - !Ref ExistingInternetGatewayId
+      VpcId: !If
+        - CreateVpc
+        - !Ref VPC
+        - !Ref ExistingVpcId
+
+  PublicSubnetAz1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.0.0/20
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-public-az1'
+
+  PublicSubnetAz2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.16.0/20
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-public-az2'
+
+  AppSubnetAz1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.32.0/20
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: !If [UseNoNat, true, false]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-app-az1'
+
+  AppSubnetAz2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.48.0/20
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: !If [UseNoNat, true, false]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-app-az2'
+
+  DataSubnetAz1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.64.0/20
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-data-az1'
+
+  DataSubnetAz2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      CidrBlock: 10.40.80.0/20
+      AvailabilityZone: !Select [1, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-data-az2'
+
+  NatEipAz1:
+    Type: AWS::EC2::EIP
+    Condition: UseAnyNat
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-nat-eip-az1'
+
+  NatEipAz2:
+    Type: AWS::EC2::EIP
+    Condition: UseDualNat
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-nat-eip-az2'
+
+  NatGatewayAz1:
+    Type: AWS::EC2::NatGateway
+    Condition: UseAnyNat
+    Properties:
+      AllocationId: !GetAtt NatEipAz1.AllocationId
+      SubnetId: !Ref PublicSubnetAz1
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-nat-az1'
+
+  NatGatewayAz2:
+    Type: AWS::EC2::NatGateway
+    Condition: UseDualNat
+    Properties:
+      AllocationId: !GetAtt NatEipAz2.AllocationId
+      SubnetId: !Ref PublicSubnetAz2
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-nat-az2'
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-public-rt'
+
+  PublicInternetRoute:
+    Type: AWS::EC2::Route
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !If
+        - CreateInternetGateway
+        - !Ref InternetGateway
+        - !Ref ExistingInternetGatewayId
+
+  PublicSubnetAz1Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetAz1
+      RouteTableId: !Ref PublicRouteTable
+
+  PublicSubnetAz2Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetAz2
+      RouteTableId: !Ref PublicRouteTable
+
+  AppRouteTableAz1:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-app-rt-az1'
+
+  AppDefaultRouteAz1ViaNat:
+    Type: AWS::EC2::Route
+    Condition: UseAnyNat
+    Properties:
+      RouteTableId: !Ref AppRouteTableAz1
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGatewayAz1
+
+  AppDefaultRouteAz1ViaIgw:
+    Type: AWS::EC2::Route
+    Condition: UseNoNat
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref AppRouteTableAz1
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !If
+        - CreateInternetGateway
+        - !Ref InternetGateway
+        - !Ref ExistingInternetGatewayId
+
+  AppSubnetAz1Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnetAz1
+      RouteTableId: !Ref AppRouteTableAz1
+
+  AppRouteTableAz2:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-app-rt-az2'
+
+  AppDefaultRouteAz2ViaNatDual:
+    Type: AWS::EC2::Route
+    Condition: UseDualNat
+    Properties:
+      RouteTableId: !Ref AppRouteTableAz2
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGatewayAz2
+
+  AppDefaultRouteAz2ViaNatSingle:
+    Type: AWS::EC2::Route
+    Condition: UseSingleNat
+    Properties:
+      RouteTableId: !Ref AppRouteTableAz2
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGatewayAz1
+
+  AppDefaultRouteAz2ViaIgw:
+    Type: AWS::EC2::Route
+    Condition: UseNoNat
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref AppRouteTableAz2
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !If
+        - CreateInternetGateway
+        - !Ref InternetGateway
+        - !Ref ExistingInternetGatewayId
+
+  AppSubnetAz2Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnetAz2
+      RouteTableId: !Ref AppRouteTableAz2
+
+  DataRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-data-rt'
+
+  DataSubnetAz1Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DataSubnetAz1
+      RouteTableId: !Ref DataRouteTable
+
+  DataSubnetAz2Association:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DataSubnetAz2
+      RouteTableId: !Ref DataRouteTable
+
+  VPCEndpointS3:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcEndpointType: Gateway
+      VpcId: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      RouteTableIds:
+        - !Ref AppRouteTableAz1
+        - !Ref AppRouteTableAz2
+        - !Ref DataRouteTable
+
+Outputs:
+  VpcId:
+    Value: !If [CreateVpc, !Ref VPC, !Ref ExistingVpcId]
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-VpcId'
+  AppSubnetIds:
+    Value: !Join [',', [!Ref AppSubnetAz1, !Ref AppSubnetAz2]]
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AppSubnetIds'
+  DataSubnetIds:
+    Value: !Join [',', [!Ref DataSubnetAz1, !Ref DataSubnetAz2]]
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-DataSubnetIds'
+  PublicSubnetIds:
+    Value: !Join [',', [!Ref PublicSubnetAz1, !Ref PublicSubnetAz2]]
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-PublicSubnetIds'
+  InternetGatewayId:
+    Value: !If
+      - CreateInternetGateway
+      - !Ref InternetGateway
+      - !Ref ExistingInternetGatewayId
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-InternetGatewayId'
+  NatGatewayMode:
+    Value: !Ref NatGatewayMode

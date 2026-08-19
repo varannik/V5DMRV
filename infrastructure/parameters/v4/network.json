@@ -1,0 +1,26 @@
+[
+  {
+    "ParameterKey": "Environment",
+    "ParameterValue": "v4"
+  },
+  {
+    "ParameterKey": "SystemName",
+    "ParameterValue": "minrv"
+  },
+  {
+    "ParameterKey": "VpcCidr",
+    "ParameterValue": "10.40.0.0/16"
+  },
+  {
+    "ParameterKey": "ExistingVpcId",
+    "ParameterValue": "vpc-09b2537b58bf69eb6"
+  },
+  {
+    "ParameterKey": "ExistingInternetGatewayId",
+    "ParameterValue": "igw-0f965d7fdf981c145"
+  },
+  {
+    "ParameterKey": "NatGatewayMode",
+    "ParameterValue": "None"
+  }
+]

@@ -1,0 +1,24 @@
+# SMTP Configuration for Demo Request Emails
+# Add these variables to your /home/mohammed/apps/backend/.env file
+
+# SMTP Configuration (Gmail example)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+
+# For Gmail, you need to:
+# 1. Enable 2-Factor Authentication
+# 2. Generate an "App Password" from Google Account settings
+# 3. Use that App Password as SMTP_PASS
+
+# Alternative SMTP providers:
+# - SendGrid: smtp.sendgrid.net (port 587)
+# - Amazon SES: email-smtp.us-east-1.amazonaws.com (port 587)
+# - Mailgun: smtp.mailgun.org (port 587)
+# - Microsoft 365: smtp.office365.com (port 587)
+
+# Note: The user mentioned they already have SMTP credentials in their .env
+# Please update the .env file with the correct SMTP values
+

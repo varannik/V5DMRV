@@ -1,0 +1,454 @@
+/* ----------------------------------------------------------------------------
+ * CreateProjectWizard — Isometric Certify "Create new project" mirror
+ *
+ * Pixel-aligned to the Isometric Sandbox screenshots:
+ *   • White modal, soft border, dynamic title, faint subtitle.
+ *   • 200px left rail with numbered circles + step labels.
+ *   • Dark navy primary CTA (#0F172A), grey-outlined Back.
+ *   • Pathway tiles in a 2-col grid with radio dots.
+ *   • Module cards grouped by category, required pill on the right.
+ * ------------------------------------------------------------------------- */
+
+.modalRoot :global(.ant-modal-content) {
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+.modalRoot :global(.ant-modal-body) {
+  padding: 0;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 620px;
+  background: #ffffff;
+}
+
+/* ---------- Side rail ----------------------------------------------------- */
+
+.rail {
+  background: #f8fafc;
+  border-right: 1px solid #e5e7eb;
+  padding: 28px 18px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.railTitle {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin: 0 0 14px 4px;
+}
+
+.railItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: default;
+  user-select: none;
+}
+
+.railItem.clickable { cursor: pointer; }
+.railItem.clickable:hover { background: #eef2f7; }
+
+.railCircle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid #cbd5e1;
+  color: #94a3b8;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.railItem.active .railCircle {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.railItem.done .railCircle {
+  background: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
+}
+
+.railLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.railItem.active .railLabel { color: #0f172a; font-weight: 600; }
+.railItem.done .railLabel { color: #334155; }
+
+/* ---------- Body ---------------------------------------------------------- */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bodyHeader {
+  padding: 26px 32px 18px 32px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin: 0 0 6px 0;
+}
+
+.headerTitle {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.01em;
+}
+
+.headerSubtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.bodyContent {
+  padding: 24px 32px 12px 32px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 480px;
+}
+
+.fieldRow { margin-bottom: 18px; }
+
+.fieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 6px;
+}
+
+.fieldHint {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.input,
+.textarea,
+.select :global(.ant-select-selector) {
+  border-radius: 8px !important;
+  border-color: #e5e7eb !important;
+}
+
+.input:focus,
+.input:hover,
+.textarea:hover,
+.textarea:focus {
+  border-color: #0f172a !important;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* ---------- Pathway tiles ------------------------------------------------- */
+
+.tileGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tile {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.tile:hover { border-color: #94a3b8; }
+
+.tile.selected {
+  border: 1.5px solid #0f172a;
+  background: #f8fafc;
+}
+
+.tile.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: #f8fafc;
+}
+
+.tileRadio {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tile.selected .tileRadio { border-color: #0f172a; }
+.tile.selected .tileRadio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: #0f172a;
+  border-radius: 50%;
+}
+
+.tileIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.tileLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+.tileBadge {
+  font-size: 11px;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+/* ---------- Protocol list ------------------------------------------------- */
+
+.protocolList { display: flex; flex-direction: column; gap: 10px; }
+
+.protocolRow {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+.protocolRow:hover { border-color: #94a3b8; }
+.protocolRow.selected { border: 1.5px solid #0f172a; background: #f8fafc; }
+
+.protocolMeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.protocolName { font-size: 14px; font-weight: 600; color: #0f172a; }
+.protocolSub { font-size: 12px; color: #64748b; }
+
+.versionPill {
+  margin-left: auto;
+  font-size: 11px;
+  background: #eef2f7;
+  color: #475569;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.emptyState {
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  padding: 28px;
+  border-radius: 10px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ---------- Module groups ------------------------------------------------- */
+
+.moduleGroup {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.moduleGroupHeader {
+  background: #f8fafc;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.moduleRow {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.moduleRow:last-child { border-bottom: none; }
+
+.moduleCheckbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: transparent;
+  flex-shrink: 0;
+}
+
+.moduleCheckbox.checked {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.moduleName { font-size: 14px; color: #0f172a; font-weight: 500; }
+.moduleRequired { font-size: 12px; color: #94a3b8; margin-left: 6px; }
+
+.moduleVersion {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.moduleVersion a { color: inherit; }
+
+/* ---------- Summary ------------------------------------------------------- */
+
+.summaryCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.summaryTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin: 0 0 8px 0;
+}
+
+.summaryValue {
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.summaryList { padding-left: 18px; margin: 6px 0 0 0; }
+.summaryList li { font-size: 13px; color: #334155; padding: 2px 0; }
+
+/* ---------- Footer -------------------------------------------------------- */
+
+.footer {
+  border-top: 1px solid #f1f5f9;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  gap: 12px;
+}
+
+.footerLeft, .footerRight { display: flex; align-items: center; gap: 8px; }
+
+.btnGhost {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  color: #334155 !important;
+  border-radius: 8px !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  font-weight: 500 !important;
+}
+.btnGhost:hover { border-color: #94a3b8 !important; color: #0f172a !important; }
+
+.btnPrimary {
+  background: #0f172a !important;
+  border: 1px solid #0f172a !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  height: 38px !important;
+  padding: 0 22px !important;
+  font-weight: 600 !important;
+}
+.btnPrimary:hover {
+  background: #1e293b !important;
+  border-color: #1e293b !important;
+  color: #ffffff !important;
+}
+.btnPrimary:disabled,
+.btnPrimary[disabled] {
+  background: #cbd5e1 !important;
+  border-color: #cbd5e1 !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Handoff modal ------------------------------------------------- */
+
+.handoffShell { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.handoffEyebrow { font-size: 11px; font-weight: 600; color: #16a34a; letter-spacing: 0.06em; text-transform: uppercase; }
+.handoffTitle { font-size: 20px; font-weight: 600; color: #0f172a; margin: 0; }
+.handoffBody { font-size: 14px; color: #475569; line-height: 1.5; }
+.handoffPayload :global(.ant-input) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 12px !important;
+  background: #f8fafc !important;
+  color: #1e293b !important;
+}
+.handoffActions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+.handoffStatus { font-size: 12px; color: #64748b; margin-right: auto; display: flex; align-items: center; gap: 6px; }
+
+.spinner {
+  display: inline-block; width: 12px; height: 12px;
+  border: 2px solid #cbd5e1; border-top-color: #0f172a;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

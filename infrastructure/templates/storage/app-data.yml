@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Application data bucket for Backend uploads, avatars, and sensor files.
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+
+Resources:
+  AppDataAccessLogBucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_18
+            comment: S3 access-log sink bucket; access logging not applicable
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::Region}-${AWS::AccountId}-app-data-access'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  AppDataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${SystemName}-${Environment}-${AWS::Region}-${AWS::AccountId}-app-data'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !ImportValue
+                Fn::Sub: '${SystemName}-${Environment}-AppKmsKeyArn'
+      LoggingConfiguration:
+        DestinationBucketName: !Ref AppDataAccessLogBucket
+        LogFilePrefix: app-data/
+
+Outputs:
+  AppDataBucketName:
+    Value: !Ref AppDataBucket
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AppDataBucketName'

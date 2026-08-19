@@ -1,0 +1,69 @@
+environment: v4
+aws_account_id: "111111111111"
+region: eu-west-1
+platform_branch: v2
+stack_order:
+  - name: minrv-v4-oidc
+    template: infrastructure/templates/identity/github-oidc-deploy-role.yml
+    parameters_file: infrastructure/parameters/v4/oidc.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-v4-shared
+    template: infrastructure/templates/shared/globals.yml
+    parameters_file: infrastructure/parameters/v4/shared.json
+    capabilities: []
+  - name: minrv-v4-network
+    template: infrastructure/templates/networking/vpc.yml
+    parameters_file: infrastructure/parameters/v4/network.json
+    capabilities: []
+  - name: minrv-v4-security
+    template: infrastructure/templates/security/kms-and-secrets.yml
+    parameters_file: infrastructure/parameters/v4/security.json
+    capabilities: []
+  - name: minrv-v4-token
+    template: infrastructure/templates/identity/pre-token-claim-injector.yml
+    parameters_file: infrastructure/parameters/v4/token.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-v4-identity
+    template: infrastructure/templates/identity/cognito-core.yml
+    parameters_file: infrastructure/parameters/v4/identity.json
+    capabilities: []
+  - name: minrv-v4-storage
+    template: infrastructure/templates/storage/log-archive.yml
+    parameters_file: infrastructure/parameters/v4/storage.json
+    capabilities: []
+  - name: minrv-v4-app-data
+    template: infrastructure/templates/storage/app-data.yml
+    parameters_file: infrastructure/parameters/v4/app-data.json
+    capabilities: []
+  - name: minrv-v4-db
+    template: infrastructure/templates/databases/aurora-postgres.yml
+    parameters_file: infrastructure/parameters/v4/db.json
+    capabilities: [CAPABILITY_IAM]
+  - name: minrv-v4-ecr
+    template: infrastructure/templates/compute/ecr.yml
+    parameters_file: infrastructure/parameters/v4/ecr.json
+    capabilities: []
+  - name: minrv-v4-alb
+    template: infrastructure/templates/edge/alb.yml
+    parameters_file: infrastructure/parameters/v4/alb.json
+    capabilities: []
+  - name: minrv-v4-cloudfront
+    template: infrastructure/templates/edge/cloudfront.yml
+    parameters_file: infrastructure/parameters/v4/cloudfront.json
+    capabilities: []
+  - name: minrv-v4-compute
+    template: infrastructure/templates/compute/ecs-fargate-platform.yml
+    parameters_file: infrastructure/parameters/v4/compute.json
+    capabilities: [CAPABILITY_NAMED_IAM]
+  - name: minrv-v4-monitoring
+    template: infrastructure/templates/monitoring/observability.yml
+    parameters_file: infrastructure/parameters/v4/monitoring.json
+    capabilities: []
+  - name: minrv-v4-backup
+    template: infrastructure/templates/backup/aws-backup.yml
+    parameters_file: infrastructure/parameters/v4/backup.json
+    capabilities: []
+  - name: minrv-v4-compliance
+    template: infrastructure/templates/compliance/security-baseline.yml
+    parameters_file: infrastructure/parameters/v4/compliance.json
+    capabilities: [CAPABILITY_NAMED_IAM]

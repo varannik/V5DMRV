@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeMinRVLocalDeployRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": [
+        "arn:aws:iam::625239230739:role/minrv-dev-local-deploy",
+        "arn:aws:iam::625239230739:role/minrv-v4-local-deploy"
+      ]
+    }
+  ]
+}

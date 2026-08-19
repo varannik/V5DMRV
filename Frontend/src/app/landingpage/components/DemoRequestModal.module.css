@@ -1,0 +1,211 @@
+/* Ultra-Professional iOS Glass Theme */
+
+.demoModal :global(.ant-modal-content) {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(25px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+  border-radius: 35px !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1) !important;
+  overflow: hidden !important;
+}
+
+.demoModal :global(.ant-modal-body) {
+  padding: 0;
+}
+
+/* Header - Lighter Orange with Spacing */
+.modalHeader {
+  background: transparent !important;
+  padding: 40px 56px 20px;
+  text-align: center;
+  position: relative;
+}
+
+.modalTitle {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff7a1a 0%, #3b82f6 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.modalSubtitle {
+  font-size: 15px;
+  color: #64748b;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Form Container */
+.demoForm {
+  padding: 20px 56px 56px;
+  background: transparent;
+}
+
+/* Horizontal Rows */
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.formRow:last-of-type {
+  margin-bottom: 0;
+}
+
+.formRowFull {
+  margin-bottom: 24px;
+}
+
+/* Inputs - iOS Style */
+.demoForm :global(.ant-input),
+.demoForm :global(.ant-select-selector),
+.demoForm :global(.ant-picker),
+.demoForm :global(textarea.ant-input) {
+  border-radius: 16px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.02) !important;
+  height: 52px !important;
+}
+
+.demoForm :global(.ant-input:focus),
+.demoForm :global(.ant-select-focused .ant-select-selector),
+.demoForm :global(.ant-picker-focused),
+.demoForm :global(textarea.ant-input:focus) {
+  border-color: #ff7a1a !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.1), 0 4px 12px rgba(0,0,0,0.05) !important;
+  transform: translateY(-1px);
+}
+
+/* Footer */
+.formFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 32px;
+  margin-top: 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Buttons */
+.cancelButton {
+  border-radius: 14px !important;
+  height: 50px !important;
+  font-weight: 600 !important;
+  border: 1.5px solid #e2e8f0 !important;
+}
+
+.submitButton {
+  border-radius: 14px !important;
+  height: 50px !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, #ff7a1a 0%, #ff9a4a 100%) !important;
+  border: none !important;
+  box-shadow: 0 8px 24px rgba(255, 122, 26, 0.25) !important;
+}
+
+.submitButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(255, 122, 26, 0.35) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 1280px) {
+  .formRow {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .demoForm {
+    padding: 48px;
+  }
+}
+
+@media (max-width: 968px) {
+  .formRow {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .demoForm {
+    padding: 40px 32px;
+  }
+
+  .modalHeader {
+    padding: 32px 40px;
+  }
+
+  .modalTitle {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .demoForm {
+    padding: 32px 24px;
+  }
+
+  .modalHeader {
+    padding: 28px 24px;
+  }
+
+  .modalTitle {
+    font-size: 24px;
+  }
+
+  .formFooter {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .privacyNote {
+    text-align: center;
+  }
+
+  .buttonGroup {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .cancelButton,
+  .submitButton {
+    width: 100%;
+  }
+}
+
+/* Focus Visible */
+.demoForm :global(*:focus-visible) {
+  outline: none;
+}
+
+/* Smooth Animations */
+.demoModal {
+  animation: modalFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

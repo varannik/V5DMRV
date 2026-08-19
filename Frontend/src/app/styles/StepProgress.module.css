@@ -1,0 +1,211 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 80px;
+  height: 50px;
+  position: relative;
+
+  .currentlabel {
+    display: none;
+    width: 100%;
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    font-size: 18px;
+    font-weight: 500;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+    .innerCon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1200px;
+      gap: clamp(4px, 1vw, 12px);
+      padding: 0 clamp(10px, 3vw, 40px);
+    }
+  .stepWrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+    flex: 1;
+
+    .waitingcircle {
+      width: clamp(20px, 2.5vw, 28px);
+      height: clamp(20px, 2.5vw, 28px);
+      /* border: 2px solid #f97316; orange border */
+      border-radius: 50%;
+      background: rgb(223, 118, 38, 0.3); /* light orange background */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+
+        .label {
+          margin-top: 6px;
+          font-size: clamp(9px, 0.8vw, 11px);
+          color: #9ca3af; /* gray */
+          position: absolute;
+          top: clamp(24px, 3vw, 32px);
+          left: 50%;
+          transform: translateX(-50%);
+          white-space: normal;
+          word-break: break-word;
+          width: clamp(60px, 8vw, 80px);
+          text-align: center;
+          line-height: 1.1;
+        }
+
+    }
+
+    .circle {
+      width: clamp(20px, 2.5vw, 28px);
+      height: clamp(20px, 2.5vw, 28px);
+      border: clamp(3px, 0.5vw, 5px) solid #f97316; /* orange border */
+      box-shadow: 0px 4px 15px 0 rgba(223, 118, 38, 0.5),
+        0px -4px 15px 0 rgba(223, 118, 38, 0.5);
+      border-radius: 50%;
+      background: #fef3e6; /* light orange background */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+
+        .label {
+          margin-top: 6px;
+          font-size: clamp(9px, 0.8vw, 11px);
+          color: #9ca3af; /* gray */
+          position: absolute;
+          top: clamp(24px, 3vw, 32px);
+          left: 50%;
+          transform: translateX(-50%);
+          white-space: normal;
+          word-break: break-word;
+          width: clamp(60px, 8vw, 80px);
+          text-align: center;
+          line-height: 1.1;
+        }
+
+
+      .labelActive {
+        color: #000; /* active label */
+        font-weight: 500;
+      }
+    }
+
+    .finishCon {
+      width: clamp(22px, 2.8vw, 30px);
+      height: clamp(22px, 2.8vw, 30px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
+      flex-shrink: 0;
+      .finishIcon {
+        position: absolute;
+        width: clamp(26px, 3.2vw, 35px);
+        height: clamp(26px, 3.2vw, 35px);
+        font-size: clamp(26px, 3.2vw, 35px);
+        color: var(--color-primary);
+      }
+
+      .label {
+        margin-top: 12px;
+        font-size: clamp(10px, 1vw, 13px);
+        color: #000; /* active label */
+        font-weight: 500;
+        position: absolute;
+        top: clamp(24px, 3vw, 32px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: normal;
+        word-break: break-word;
+        width: clamp(60px, 8vw, 80px);
+        text-align: center;
+        line-height: 1.1;
+      }
+    }
+
+    .active {
+      border-color: #f97316;
+    }
+
+    .innerCircle {
+      width: 10px;
+      height: 10px;
+      background: #f97316;
+      border-radius: 50%;
+    }
+  }
+
+  .stepWrapper:last-child {
+    flex: unset;
+  }
+
+  .lineCon {
+    position: relative;
+    margin: 0 clamp(4px, 1vw, 12px);
+    flex: 1;
+    min-width: 10px;
+    .line {
+      height: 2px;
+      background-color: rgba(0, 0, 0, 0.08); /* light line */
+      z-index: 0;
+    }
+
+    .finishLine {
+      height: 2px;
+      background-color: var(--color-primary); /* light line */
+      /* margin: 0 4px; */
+      z-index: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  }
+}
+
+/* Tablets (768px - 1024px) */
+@media (max-width: 1024px) {
+  .container .innerCon {
+    padding: 0 20px;
+  }
+}
+
+/* Small Mobile Portrait (320px - 479px) */
+@media (max-width: 590px) {
+  .container {
+    margin-bottom: 40px;
+
+    .currentlabel {
+      display: block;
+    }
+  }
+  .container .stepWrapper .label {
+    display: none;
+  }
+  .container .circle,
+  .container .waitingcircle,
+  .container .finishCon {
+    width: 18px;
+    height: 18px;
+  }
+  .container .innerCircle {
+    width: 8px;
+    height: 8px;
+  }
+  .container .finishCon .finishIcon {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+}

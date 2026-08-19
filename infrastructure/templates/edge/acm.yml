@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ACM certificate for MinRV app and API subdomains (DNS validation).
+
+Parameters:
+  Environment:
+    Type: String
+  SystemName:
+    Type: String
+    Default: minrv
+  BaseDomain:
+    Type: String
+    Description: Root domain (e.g. minrv.4401.earth)
+  AppSubdomain:
+    Type: String
+    Description: Frontend hostname prefix (e.g. dev-app for dev-app.minrv.4401.earth)
+  ApiSubdomain:
+    Type: String
+    Description: Backend hostname prefix (e.g. dev-api for dev-api.minrv.4401.earth)
+  HostedZoneId:
+    Type: String
+    Description: Route53 hosted zone ID for BaseDomain (e.g. Z0123456789ABCDEFGHIJ)
+    AllowedPattern: ^[A-Z0-9]{1,32}$
+    ConstraintDescription: Must be a Route53 hosted zone ID (1–32 uppercase letters or digits, typically starts with Z)
+
+Resources:
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Sub '${AppSubdomain}.${BaseDomain}'
+      SubjectAlternativeNames:
+        - !Sub '${ApiSubdomain}.${BaseDomain}'
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Sub '${AppSubdomain}.${BaseDomain}'
+          HostedZoneId: !Ref HostedZoneId
+        - DomainName: !Sub '${ApiSubdomain}.${BaseDomain}'
+          HostedZoneId: !Ref HostedZoneId
+      Tags:
+        - Key: Name
+          Value: !Sub '${SystemName}-${Environment}-tls'
+
+Outputs:
+  CertificateArn:
+    Value: !Ref Certificate
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-CertificateArn'
+  AppHostname:
+    Value: !Sub '${AppSubdomain}.${BaseDomain}'
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-AppHostname'
+  ApiHostname:
+    Value: !Sub '${ApiSubdomain}.${BaseDomain}'
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-ApiHostname'
+  HostedZoneId:
+    Value: !Ref HostedZoneId
+    Export:
+      Name: !Sub '${SystemName}-${Environment}-HostedZoneId'
